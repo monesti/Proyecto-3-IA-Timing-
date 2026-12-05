@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Boceto — Calendario · Timing</title>
+  <style>
+    * { box-sizing: border-box; }
+    html, body { margin: 0; min-width: 0; overflow-x: hidden; background: #fff; }
+    body { font-family: -apple-system, system-ui, sans-serif; color: #000; }
+    svg { display: block; width: 100%; height: auto; }
+    .mobile { display: none; }
+    @media (max-width: 767px) {
+      .desktop { display: none; }
+      .mobile { display: block; }
+    }
+  </style>
+</head>
+<body>
+  <svg class="desktop" xmlns="http://www.w3.org/2000/svg" width="1280" height="800" viewBox="0 0 1280 800" role="img" aria-label="Boceto de Calendario para escritorio, 1280 por 800">
+    <!-- Viewport: 1280×800 escritorio. Agenda semanal vertical en cuadrícula de 8 px. -->
+    <rect x="0" y="0" width="1280" height="800" fill="#fff" stroke="#000" stroke-width="1.5"/>
+    <rect x="0" y="0" width="240" height="800" fill="#fff" stroke="#000" stroke-width="1.5"/>
+    <text x="32" y="56" font-size="20" stroke="none" fill="#000">Timing</text>
+    <circle cx="24" cy="240" r="12" fill="#fff" stroke="#000" stroke-width="1.5"/>
+    <text x="16" y="248" font-size="14" text-anchor="middle" stroke="none" fill="#000">1</text>
+    <text x="48" y="136" font-size="14" stroke="none" fill="#000">Hoy</text>
+    <line x1="24" y1="168" x2="216" y2="168" stroke="#000" stroke-width="1.5"/>
+    <text x="48" y="192" font-size="14" stroke="none" fill="#000">Tareas</text>
+    <line x1="24" y1="224" x2="216" y2="224" stroke="#000" stroke-width="1.5"/>
+    <rect x="24" y="216" width="192" height="48" fill="#fff" stroke="#000" stroke-width="1.5"/>
+    <text x="48" y="248" font-size="14" stroke="none" fill="#000">Calendario</text>
+    <text x="48" y="304" font-size="14" stroke="none" fill="#000">Analíticas</text>
+    <line x1="24" y1="280" x2="216" y2="280" stroke="#000" stroke-width="1.5"/>
+    <rect x="24" y="720" width="192" height="48" fill="#fff" stroke="#000" stroke-width="1.5"/>
+    <text x="48" y="752" font-size="14" stroke="none" fill="#000">Cuenta</text>
+
+    <text x="264" y="64" font-size="28" stroke="none" fill="#000">Calendario</text>
+    <rect x="1048" y="32" width="208" height="48" fill="#fff" stroke="#000" stroke-width="1.5"/>
+    <text x="1152" y="64" font-size="14" text-anchor="middle" stroke="none" fill="#000">Añadir bloque</text>
+
+    <circle cx="280" cy="120" r="12" fill="#fff" stroke="#000" stroke-width="1.5"/>
+    <text x="280" y="128" font-size="14" text-anchor="middle" stroke="none" fill="#000">2</text>
+    <rect x="264" y="96" width="992" height="88" fill="#fff" stroke="#000" stroke-width="1.5"/>
+    <text x="312" y="128" font-size="12" stroke="none" fill="#666">SESIÓN ACTIVA</text>
+    <text x="312" y="160" font-size="20" stroke="none" fill="#000">Preparar parcial de cálculo</text>
+    <text x="840" y="160" font-size="28" stroke="none" fill="#000">25:00</text>
+    <rect x="992" y="120" width="104" height="40" fill="#fff" stroke="#000" stroke-width="1.5"/>
+    <text x="1040" y="144" font-size="14" text-anchor="middle" stroke="none" fill="#000">Pausar</text>
+    <rect x="1112" y="120" width="120" height="40" fill="#fff" stroke="#000" stroke-width="1.5"/>
+    <text x="1168" y="144" font-size="14" text-anchor="middle" stroke="none" fill="#000">Completar</text>
+
+    <circle cx="280" cy="216" r="12" fill="#fff" stroke="#000" stroke-width="1.5"/>
+    <text x="280" y="224" font-size="14" text-anchor="middle" stroke="none" fill="#000">3</text>
+    <rect x="264" y="200" width="992" height="48" fill="#fff" stroke="#000" stroke-width="1.5"/>
+    <rect x="280" y="208" width="48" height="32" fill="#fff" stroke="#000" stroke-width="1.5"/>
+    <text x="304" y="232" font-size="14" text-anchor="middle" stroke="none" fill="#000">‹</text>
+    <text x="360" y="232" font-size="14" stroke="none" fill="#000">Lunes 30 de noviembre — Domingo 6 de diciembre</text>
+    <rect x="1184" y="208" width="48" height="32" fill="#fff" stroke="#000" stroke-width="1.5"/>
+    <text x="1208" y="232" font-size="14" text-anchor="middle" stroke="none" fill="#000">›</text>
+
+    <circle cx="280" cy="288" r="12" fill="#fff" stroke="#000" stroke-width="1.5"/>
+    <text x="280" y="296" font-size="14" text-anchor="middle" stroke="none" fill="#000">4</text>
+    <rect x="264" y="272" width="992" height="480" fill="#fff" stroke="#000" stroke-width="1.5"/>
+    <text x="312" y="304" font-size="20" stroke="none" fill="#000">Lunes 30 nov</text>
+    <text x="312" y="336" font-size="14" stroke="none" fill="#000">09:00–09:50 · Tarea</text>
+    <text x="536" y="336" font-size="14" stroke="none" fill="#000">Preparar parcial de cálculo</text>
+    <line x1="288" y1="352" x2="1232" y2="352" stroke="#000" stroke-width="1.5"/>
+    <text x="312" y="384" font-size="14" stroke="none" fill="#000">11:00–12:30 · Evento</text>
+    <text x="536" y="384" font-size="14" stroke="none" fill="#000">Clase de historia</text>
+    <line x1="288" y1="400" x2="1232" y2="400" stroke="#000" stroke-width="1.5"/>
+    <text x="312" y="432" font-size="20" stroke="none" fill="#000">Martes 1 dic</text>
+    <text x="312" y="464" font-size="14" stroke="none" fill="#000">10:00–10:40 · Tarea</text>
+    <text x="536" y="464" font-size="14" stroke="none" fill="#000">Entregar ensayo</text>
+    <line x1="288" y1="480" x2="1232" y2="480" stroke="#000" stroke-width="1.5"/>
+    <text x="312" y="512" font-size="20" stroke="none" fill="#000">Miércoles 2 dic</text>
+    <text x="312" y="544" font-size="14" stroke="none" fill="#000">09:00–09:35 · Tarea</text>
+    <text x="536" y="544" font-size="14" stroke="none" fill="#000">Leer capítulo 4</text>
+    <line x1="288" y1="560" x2="1232" y2="560" stroke="#000" stroke-width="1.5"/>
+    <text x="312" y="592" font-size="20" stroke="none" fill="#000">Jueves 3 dic</text>
+    <text x="312" y="624" font-size="14" stroke="none" fill="#666">Sin bloques planificados</text>
+    <line x1="288" y1="640" x2="1232" y2="640" stroke="#000" stroke-width="1.5"/>
+    <text x="312" y="672" font-size="20" stroke="none" fill="#000">Viernes 4 · Sábado 5 · Domingo 6</text>
+    <text x="312" y="704" font-size="14" stroke="none" fill="#666">Añadir bloques o eventos puntuales</text>
+  </svg>
+
+  <svg class="mobile" xmlns="http://www.w3.org/2000/svg" width="375" height="812" viewBox="0 0 375 812" role="img" aria-label="Boceto de Calendario para celular, 375 por 812">
+    <!-- Viewport: 375×812 celular. Agenda semanal apilada en una columna; navegación inferior fija. -->
+    <rect x="0" y="0" width="375" height="812" fill="#fff" stroke="#000" stroke-width="1.5"/>
+    <text x="16" y="48" font-size="20" stroke="none" fill="#000">Timing</text>
+    <text x="312" y="48" font-size="14" stroke="none" fill="#000">Cuenta</text>
+
+    <circle cx="32" cy="88" r="12" fill="#fff" stroke="#000" stroke-width="1.5"/>
+    <text x="32" y="96" font-size="14" text-anchor="middle" stroke="none" fill="#000">2</text>
+    <rect x="16" y="72" width="344" height="96" fill="#fff" stroke="#000" stroke-width="1.5"/>
+    <text x="56" y="104" font-size="12" stroke="none" fill="#666">SESIÓN ACTIVA</text>
+    <text x="32" y="128" font-size="14" stroke="none" fill="#000">Preparar parcial de cálculo</text>
+    <text x="32" y="152" font-size="20" stroke="none" fill="#000">25:00</text>
+    <rect x="232" y="120" width="112" height="40" fill="#fff" stroke="#000" stroke-width="1.5"/>
+    <text x="288" y="144" font-size="14" text-anchor="middle" stroke="none" fill="#000">Pausar</text>
+
+    <text x="16" y="208" font-size="28" stroke="none" fill="#000">Calendario</text>
+    <rect x="16" y="224" width="344" height="40" fill="#fff" stroke="#000" stroke-width="1.5"/>
+    <text x="192" y="248" font-size="14" text-anchor="middle" stroke="none" fill="#000">Añadir bloque</text>
+
+    <circle cx="32" cy="288" r="12" fill="#fff" stroke="#000" stroke-width="1.5"/>
+    <text x="32" y="296" font-size="14" text-anchor="middle" stroke="none" fill="#000">3</text>
+    <rect x="16" y="272" width="344" height="48" fill="#fff" stroke="#000" stroke-width="1.5"/>
+    <rect x="24" y="280" width="40" height="32" fill="#fff" stroke="#000" stroke-width="1.5"/>
+    <text x="48" y="304" font-size="14" text-anchor="middle" stroke="none" fill="#000">‹</text>
+    <text x="80" y="304" font-size="12" stroke="none" fill="#000">30 nov–6 dic</text>
+    <rect x="312" y="280" width="40" height="32" fill="#fff" stroke="#000" stroke-width="1.5"/>
+    <text x="336" y="304" font-size="14" text-anchor="middle" stroke="none" fill="#000">›</text>
+
+    <circle cx="32" cy="352" r="12" fill="#fff" stroke="#000" stroke-width="1.5"/>
+    <text x="32" y="360" font-size="14" text-anchor="middle" stroke="none" fill="#000">4</text>
+    <rect x="16" y="336" width="344" height="392" fill="#fff" stroke="#000" stroke-width="1.5"/>
+    <text x="56" y="368" font-size="20" stroke="none" fill="#000">Lunes 30 nov</text>
+    <text x="32" y="400" font-size="12" stroke="none" fill="#666">09:00–09:50 · TAREA</text>
+    <text x="32" y="424" font-size="14" stroke="none" fill="#000">Preparar parcial de cálculo</text>
+    <line x1="32" y1="440" x2="344" y2="440" stroke="#000" stroke-width="1.5"/>
+    <text x="32" y="472" font-size="12" stroke="none" fill="#666">11:00–12:30 · EVENTO</text>
+    <text x="32" y="496" font-size="14" stroke="none" fill="#000">Clase de historia</text>
+    <line x1="32" y1="512" x2="344" y2="512" stroke="#000" stroke-width="1.5"/>
+    <text x="32" y="544" font-size="20" stroke="none" fill="#000">Martes 1 dic</text>
+    <text x="32" y="576" font-size="12" stroke="none" fill="#666">10:00–10:40 · TAREA</text>
+    <text x="32" y="600" font-size="14" stroke="none" fill="#000">Entregar ensayo</text>
+    <line x1="32" y1="616" x2="344" y2="616" stroke="#000" stroke-width="1.5"/>
+    <text x="32" y="648" font-size="20" stroke="none" fill="#000">Miércoles 2 dic</text>
+    <text x="32" y="680" font-size="12" stroke="none" fill="#666">09:00–09:35 · TAREA</text>
+    <text x="32" y="704" font-size="14" stroke="none" fill="#000">Leer capítulo 4</text>
+
+    <rect x="0" y="744" width="375" height="64" fill="#fff" stroke="#000" stroke-width="1.5"/>
+    <circle cx="24" cy="760" r="12" fill="#fff" stroke="#000" stroke-width="1.5"/>
+    <text x="24" y="768" font-size="14" text-anchor="middle" stroke="none" fill="#000">1</text>
+    <text x="64" y="784" font-size="12" text-anchor="middle" stroke="none" fill="#000">Hoy</text>
+    <text x="144" y="784" font-size="12" text-anchor="middle" stroke="none" fill="#000">Tareas</text>
+    <text x="240" y="784" font-size="12" text-anchor="middle" stroke="none" fill="#000">Calendario</text>
+    <text x="320" y="784" font-size="12" text-anchor="middle" stroke="none" fill="#000">Analíticas</text>
+  </svg>
+</body>
+</html>

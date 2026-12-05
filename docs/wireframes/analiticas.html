@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Boceto — Analíticas · Timing</title>
+  <style>
+    * { box-sizing: border-box; }
+    html, body { margin: 0; min-width: 0; overflow-x: hidden; background: #fff; }
+    body { font-family: -apple-system, system-ui, sans-serif; color: #000; }
+    svg { display: block; width: 100%; height: auto; }
+    .mobile { display: none; }
+    @media (max-width: 767px) {
+      .desktop { display: none; }
+      .mobile { display: block; }
+    }
+  </style>
+</head>
+<body>
+  <svg class="desktop" xmlns="http://www.w3.org/2000/svg" width="1280" height="800" viewBox="0 0 1280 800" role="img" aria-label="Boceto de Analíticas para escritorio, 1280 por 800">
+    <!-- Viewport: 1280×800 escritorio. Geometría alineada a una cuadrícula de 8 px. -->
+    <rect x="0" y="0" width="1280" height="800" fill="#fff" stroke="#000" stroke-width="1.5"/>
+    <rect x="0" y="0" width="240" height="800" fill="#fff" stroke="#000" stroke-width="1.5"/>
+    <text x="32" y="56" font-size="20" stroke="none" fill="#000">Timing</text>
+    <circle cx="24" cy="296" r="12" fill="#fff" stroke="#000" stroke-width="1.5"/>
+    <text x="16" y="304" font-size="14" text-anchor="middle" stroke="none" fill="#000">1</text>
+    <text x="48" y="136" font-size="14" stroke="none" fill="#000">Hoy</text>
+    <line x1="24" y1="168" x2="216" y2="168" stroke="#000" stroke-width="1.5"/>
+    <text x="48" y="192" font-size="14" stroke="none" fill="#000">Tareas</text>
+    <line x1="24" y1="224" x2="216" y2="224" stroke="#000" stroke-width="1.5"/>
+    <text x="48" y="248" font-size="14" stroke="none" fill="#000">Calendario</text>
+    <line x1="24" y1="280" x2="216" y2="280" stroke="#000" stroke-width="1.5"/>
+    <rect x="24" y="272" width="192" height="48" fill="#fff" stroke="#000" stroke-width="1.5"/>
+    <text x="48" y="304" font-size="14" stroke="none" fill="#000">Analíticas</text>
+    <rect x="24" y="720" width="192" height="48" fill="#fff" stroke="#000" stroke-width="1.5"/>
+    <text x="48" y="752" font-size="14" stroke="none" fill="#000">Cuenta</text>
+
+    <text x="264" y="64" font-size="28" stroke="none" fill="#000">Analíticas</text>
+    <rect x="1088" y="32" width="168" height="48" fill="#fff" stroke="#000" stroke-width="1.5"/>
+    <text x="1168" y="64" font-size="14" text-anchor="middle" stroke="none" fill="#000">Exportar CSV</text>
+
+    <circle cx="280" cy="120" r="12" fill="#fff" stroke="#000" stroke-width="1.5"/>
+    <text x="280" y="128" font-size="14" text-anchor="middle" stroke="none" fill="#000">2</text>
+    <rect x="264" y="96" width="992" height="88" fill="#fff" stroke="#000" stroke-width="1.5"/>
+    <text x="312" y="128" font-size="12" stroke="none" fill="#666">SESIÓN ACTIVA</text>
+    <text x="312" y="160" font-size="20" stroke="none" fill="#000">Preparar parcial de cálculo</text>
+    <text x="840" y="160" font-size="28" stroke="none" fill="#000">25:00</text>
+    <rect x="992" y="120" width="104" height="40" fill="#fff" stroke="#000" stroke-width="1.5"/>
+    <text x="1040" y="144" font-size="14" text-anchor="middle" stroke="none" fill="#000">Pausar</text>
+    <rect x="1112" y="120" width="120" height="40" fill="#fff" stroke="#000" stroke-width="1.5"/>
+    <text x="1168" y="144" font-size="14" text-anchor="middle" stroke="none" fill="#000">Completar</text>
+
+    <circle cx="280" cy="224" r="12" fill="#fff" stroke="#000" stroke-width="1.5"/>
+    <text x="280" y="232" font-size="14" text-anchor="middle" stroke="none" fill="#000">3</text>
+    <rect x="264" y="200" width="992" height="40" fill="#fff" stroke="#000" stroke-width="1.5"/>
+    <rect x="280" y="208" width="96" height="24" fill="#fff" stroke="#000" stroke-width="1.5"/>
+    <text x="328" y="224" font-size="12" text-anchor="middle" stroke="none" fill="#000">Día</text>
+    <rect x="384" y="208" width="96" height="24" fill="#fff" stroke="#000" stroke-width="1.5"/>
+    <text x="432" y="224" font-size="12" text-anchor="middle" stroke="none" fill="#000">Semana</text>
+    <text x="528" y="224" font-size="14" stroke="none" fill="#000">Lunes 30 nov — Domingo 6 dic</text>
+    <rect x="1184" y="208" width="48" height="24" fill="#fff" stroke="#000" stroke-width="1.5"/>
+    <text x="1208" y="224" font-size="12" text-anchor="middle" stroke="none" fill="#000">›</text>
+
+    <circle cx="280" cy="280" r="12" fill="#fff" stroke="#000" stroke-width="1.5"/>
+    <text x="280" y="288" font-size="14" text-anchor="middle" stroke="none" fill="#000">4</text>
+    <rect x="264" y="256" width="600" height="240" fill="#fff" stroke="#000" stroke-width="1.5"/>
+    <text x="304" y="296" font-size="20" stroke="none" fill="#000">Planificado vs. real</text>
+    <text x="304" y="336" font-size="14" stroke="none" fill="#000">Planificado · 180 min</text>
+    <rect x="304" y="352" width="512" height="24" fill="#fff" stroke="#000" stroke-width="1.5"/>
+    <rect x="304" y="352" width="384" height="24" fill="#e6e6e6" stroke="#000" stroke-width="1.5"/>
+    <text x="304" y="416" font-size="14" stroke="none" fill="#000">Real · 135 min</text>
+    <rect x="304" y="432" width="512" height="24" fill="#fff" stroke="#000" stroke-width="1.5"/>
+    <rect x="304" y="432" width="288" height="24" fill="#e6e6e6" stroke="#000" stroke-width="1.5"/>
+    <text x="304" y="480" font-size="12" stroke="none" fill="#666">Sesiones agrupadas por fecha local de inicio</text>
+
+    <circle cx="896" cy="280" r="12" fill="#fff" stroke="#000" stroke-width="1.5"/>
+    <text x="896" y="288" font-size="14" text-anchor="middle" stroke="none" fill="#000">5</text>
+    <rect x="880" y="256" width="376" height="240" fill="#fff" stroke="#000" stroke-width="1.5"/>
+    <text x="920" y="296" font-size="20" stroke="none" fill="#000">Exportar CSV</text>
+    <text x="920" y="328" font-size="12" stroke="none" fill="#666">RANGO PERSONALIZADO</text>
+    <text x="920" y="360" font-size="14" stroke="none" fill="#000">Desde</text>
+    <rect x="992" y="336" width="232" height="40" fill="#fff" stroke="#000" stroke-width="1.5"/>
+    <text x="1008" y="360" font-size="14" stroke="none" fill="#666">Elegir fecha</text>
+    <text x="920" y="408" font-size="14" stroke="none" fill="#000">Hasta</text>
+    <rect x="992" y="384" width="232" height="40" fill="#fff" stroke="#000" stroke-width="1.5"/>
+    <text x="1008" y="408" font-size="14" stroke="none" fill="#666">Elegir fecha</text>
+    <text x="920" y="456" font-size="12" stroke="none" fill="#666">Accesos rápidos: últimos 7 o 30 días</text>
+    <rect x="920" y="464" width="160" height="24" fill="#fff" stroke="#000" stroke-width="1.5"/>
+    <text x="1000" y="480" font-size="12" text-anchor="middle" stroke="none" fill="#000">Descargar CSV</text>
+
+    <circle cx="280" cy="536" r="12" fill="#fff" stroke="#000" stroke-width="1.5"/>
+    <text x="280" y="544" font-size="14" text-anchor="middle" stroke="none" fill="#000">6</text>
+    <rect x="264" y="512" width="600" height="240" fill="#fff" stroke="#000" stroke-width="1.5"/>
+    <text x="304" y="552" font-size="20" stroke="none" fill="#000">Tareas completadas</text>
+    <text x="304" y="584" font-size="12" stroke="none" fill="#666">TAREA</text>
+    <text x="624" y="584" font-size="12" stroke="none" fill="#666">ESTIMADO</text>
+    <text x="744" y="584" font-size="12" stroke="none" fill="#666">REAL</text>
+    <line x1="288" y1="600" x2="840" y2="600" stroke="#000" stroke-width="1.5"/>
+    <text x="304" y="632" font-size="14" stroke="none" fill="#000">Preparar parcial</text>
+    <text x="624" y="632" font-size="14" stroke="none" fill="#000">50 min</text>
+    <text x="744" y="632" font-size="14" stroke="none" fill="#000">65 min</text>
+    <line x1="288" y1="648" x2="840" y2="648" stroke="#000" stroke-width="1.5"/>
+    <text x="304" y="680" font-size="14" stroke="none" fill="#000">Entregar ensayo</text>
+    <text x="624" y="680" font-size="14" stroke="none" fill="#000">40 min</text>
+    <text x="744" y="680" font-size="14" stroke="none" fill="#000">35 min</text>
+
+    <rect x="880" y="512" width="376" height="240" fill="#fff" stroke="#000" stroke-width="1.5"/>
+    <text x="920" y="552" font-size="20" stroke="none" fill="#000">Pendientes</text>
+    <text x="920" y="592" font-size="14" stroke="none" fill="#000">Leer capítulo 4</text>
+    <text x="920" y="616" font-size="12" stroke="none" fill="#666">35 min reales hasta ahora</text>
+    <line x1="904" y1="632" x2="1232" y2="632" stroke="#000" stroke-width="1.5"/>
+    <text x="920" y="664" font-size="14" stroke="none" fill="#000">2 tareas pendientes</text>
+    <text x="920" y="696" font-size="12" stroke="none" fill="#666">No incluidas en la precisión</text>
+  </svg>
+
+  <svg class="mobile" xmlns="http://www.w3.org/2000/svg" width="375" height="812" viewBox="0 0 375 812" role="img" aria-label="Boceto de Analíticas para celular, 375 por 812">
+    <!-- Viewport: 375×812 celular. Secciones apiladas en una columna; navegación inferior fija. -->
+    <rect x="0" y="0" width="375" height="812" fill="#fff" stroke="#000" stroke-width="1.5"/>
+    <text x="16" y="48" font-size="20" stroke="none" fill="#000">Timing</text>
+    <text x="312" y="48" font-size="14" stroke="none" fill="#000">Cuenta</text>
+
+    <circle cx="32" cy="88" r="12" fill="#fff" stroke="#000" stroke-width="1.5"/>
+    <text x="32" y="96" font-size="14" text-anchor="middle" stroke="none" fill="#000">2</text>
+    <rect x="16" y="72" width="344" height="88" fill="#fff" stroke="#000" stroke-width="1.5"/>
+    <text x="56" y="104" font-size="12" stroke="none" fill="#666">SESIÓN ACTIVA</text>
+    <text x="32" y="128" font-size="14" stroke="none" fill="#000">Preparar parcial de cálculo</text>
+    <text x="32" y="152" font-size="20" stroke="none" fill="#000">25:00</text>
+    <rect x="232" y="112" width="112" height="40" fill="#fff" stroke="#000" stroke-width="1.5"/>
+    <text x="288" y="136" font-size="14" text-anchor="middle" stroke="none" fill="#000">Pausar</text>
+
+    <text x="16" y="200" font-size="28" stroke="none" fill="#000">Analíticas</text>
+    <circle cx="32" cy="232" r="12" fill="#fff" stroke="#000" stroke-width="1.5"/>
+    <text x="32" y="240" font-size="14" text-anchor="middle" stroke="none" fill="#000">3</text>
+    <rect x="16" y="216" width="344" height="40" fill="#fff" stroke="#000" stroke-width="1.5"/>
+    <text x="104" y="240" font-size="14" text-anchor="middle" stroke="none" fill="#000">Día</text>
+    <line x1="184" y1="216" x2="184" y2="256" stroke="#000" stroke-width="1.5"/>
+    <text x="272" y="240" font-size="14" text-anchor="middle" stroke="none" fill="#000">Semana</text>
+    <text x="16" y="280" font-size="14" stroke="none" fill="#000">Lunes 30 nov — Domingo 6 dic</text>
+
+    <circle cx="32" cy="320" r="12" fill="#fff" stroke="#000" stroke-width="1.5"/>
+    <text x="32" y="328" font-size="14" text-anchor="middle" stroke="none" fill="#000">4</text>
+    <rect x="16" y="304" width="344" height="128" fill="#fff" stroke="#000" stroke-width="1.5"/>
+    <text x="56" y="336" font-size="20" stroke="none" fill="#000">Planificado vs. real</text>
+    <text x="32" y="368" font-size="14" stroke="none" fill="#000">Planificado · 180 min</text>
+    <rect x="32" y="376" width="312" height="16" fill="#fff" stroke="#000" stroke-width="1.5"/>
+    <rect x="32" y="376" width="232" height="16" fill="#e6e6e6" stroke="#000" stroke-width="1.5"/>
+    <text x="32" y="416" font-size="14" stroke="none" fill="#000">Real · 135 min</text>
+
+    <circle cx="32" cy="464" r="12" fill="#fff" stroke="#000" stroke-width="1.5"/>
+    <text x="32" y="472" font-size="14" text-anchor="middle" stroke="none" fill="#000">6</text>
+    <rect x="16" y="448" width="344" height="104" fill="#fff" stroke="#000" stroke-width="1.5"/>
+    <text x="56" y="480" font-size="20" stroke="none" fill="#000">Tareas completadas</text>
+    <text x="32" y="512" font-size="14" stroke="none" fill="#000">Preparar parcial · 50 min / 65 min</text>
+    <text x="32" y="536" font-size="12" stroke="none" fill="#666">Estimado / real</text>
+
+    <rect x="16" y="568" width="344" height="64" fill="#fff" stroke="#000" stroke-width="1.5"/>
+    <text x="32" y="600" font-size="14" stroke="none" fill="#000">Pendientes: 2 tareas</text>
+    <text x="32" y="624" font-size="12" stroke="none" fill="#666">El avance se muestra aparte</text>
+
+    <circle cx="32" cy="664" r="12" fill="#fff" stroke="#000" stroke-width="1.5"/>
+    <text x="32" y="672" font-size="14" text-anchor="middle" stroke="none" fill="#000">5</text>
+    <rect x="16" y="648" width="344" height="48" fill="#fff" stroke="#000" stroke-width="1.5"/>
+    <text x="192" y="680" font-size="14" text-anchor="middle" stroke="none" fill="#000">Exportar CSV</text>
+
+    <rect x="0" y="744" width="375" height="64" fill="#fff" stroke="#000" stroke-width="1.5"/>
+    <circle cx="24" cy="760" r="12" fill="#fff" stroke="#000" stroke-width="1.5"/>
+    <text x="24" y="768" font-size="14" text-anchor="middle" stroke="none" fill="#000">1</text>
+    <text x="64" y="784" font-size="12" text-anchor="middle" stroke="none" fill="#000">Hoy</text>
+    <text x="144" y="784" font-size="12" text-anchor="middle" stroke="none" fill="#000">Tareas</text>
+    <text x="240" y="784" font-size="12" text-anchor="middle" stroke="none" fill="#000">Calendario</text>
+    <text x="320" y="784" font-size="12" text-anchor="middle" stroke="none" fill="#000">Analíticas</text>
+  </svg>
+</body>
+</html>

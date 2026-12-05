@@ -1,0 +1,65 @@
+erDiagram
+    AUTH_USERS {
+        uuid id PK
+        string email UK
+    }
+
+    TASKS {
+        uuid id PK
+        uuid user_id FK
+        string title
+        string priority
+        integer estimated_minutes
+        date due_date
+        string status
+        timestamp created_at
+        timestamp updated_at
+        timestamp archived_at
+    }
+
+    LABELS {
+        uuid id PK
+        uuid user_id FK
+        string name
+    }
+
+    TASK_LABELS {
+        uuid user_id FK
+        uuid task_id PK, FK
+        uuid label_id PK, FK
+    }
+
+    CALENDAR_BLOCKS {
+        uuid id PK
+        uuid user_id FK
+        uuid task_id FK
+        string type
+        string title
+        datetime starts_at_local
+        datetime ends_at_local
+    }
+
+    TIMER_SESSIONS {
+        uuid id PK
+        uuid user_id FK
+        uuid task_id FK
+        timestamp started_at
+        timestamp ended_at
+        date local_start_date
+    }
+
+    AUTH_USERS ||--o{ TASKS : posee
+    AUTH_USERS ||--o{ LABELS : crea
+    AUTH_USERS ||--o{ TASK_LABELS : asigna
+    AUTH_USERS ||--o{ CALENDAR_BLOCKS : programa
+    AUTH_USERS ||--o{ TIMER_SESSIONS : registra
+
+    TASKS ||--o{ TASK_LABELS : tiene
+    LABELS ||--o{ TASK_LABELS : etiqueta
+    TASKS o|--o{ CALENDAR_BLOCKS : planifica
+    TASKS ||--o{ TIMER_SESSIONS : registra
+
+    %% AUTH_USERS representa auth.users, administrada por Supabase Auth.
+    %% task_id en CALENDAR_BLOCKS es opcional para eventos independientes.
+    %% ended_at nulo indica una sesión activa; solo se permite una por usuario.
+    %% Todos los datos de usuario se protegen con políticas RLS.

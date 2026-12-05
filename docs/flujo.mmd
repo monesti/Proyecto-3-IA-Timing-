@@ -1,0 +1,43 @@
+flowchart TD
+    Inicio(["Abrir Timing"]) --> Auth["Acceso: Iniciar sesión o crear cuenta"]
+    Auth --> AuthOK{"¿Datos válidos y conexión?"}
+    AuthOK -- "No: mostrar error" --> Auth
+    AuthOK -- "Sí" --> Hoy["Pantalla Hoy<br/>Resumen, agenda del día y timer activo"]
+
+    Hoy --> T1
+    Hoy --> C1
+    Hoy --> A1
+    Hoy -- "Iniciar o controlar" --> TM1
+
+    subgraph Tareas["Gestión de Tareas"]
+        T1["Ver pendientes y completadas<br/>(con filtros)"] --> T2["Crear o editar tarea<br/>(título, prioridad, minutos, etiquetas)"]
+        T2 --> T3{"¿Título y minutos > 0?"}
+        T3 -- "No: corregir" --> T2
+        T3 -- "Sí: guardar" --> T1
+        T1 -- "Iniciar tarea" --> TM1
+    end
+
+    subgraph Timer["Temporizador Sincronizado"]
+        TM1{"¿Otra sesión activa?"} -- "Sí" --> TM2["Pausar anterior y abrir nueva"]
+        TM1 -- "No" --> TM3["Abrir sesión en servidor"]
+        TM2 --> TM4["Timer activo<br/>(bloquea controles si cae red)"]
+        TM3 --> TM4
+        TM4 -- "Pausar o completar" --> TM5["Guardar tiempo real"]
+        TM5 --> Hoy
+    end
+
+    subgraph Calendario["Calendario Semanal"]
+        C1["Ver agenda Lun-Dom"] --> C2["Crear bloque de tarea o evento"]
+        C2 --> C3{"¿Horario válido?"}
+        C3 -- "No: corregir" --> C2
+        C3 -- "Sí (avisa si solapa)" --> C1
+    end
+
+    subgraph Analiticas["Analíticas y Exportación"]
+        A1["Elegir día o semana<br/>Planificado vs. Real y precisión"] --> A2{"¿Exportar CSV?"}
+        A2 -- "Sí" --> A3{"¿Rango válido con datos?"}
+        A3 -- "No: mostrar aviso" --> A1
+        A3 -- "Sí" --> A4["Descargar CSV"]
+        A4 --> A1
+        A2 -- "Volver" --> Hoy
+    end
