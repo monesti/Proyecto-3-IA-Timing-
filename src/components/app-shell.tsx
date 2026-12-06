@@ -34,7 +34,7 @@ export function AppShell({
         <Brand />
         <Navigation className="mt-12" />
         <p className="mt-auto border-t border-border pt-5 text-sm leading-6 text-muted-foreground">
-          Las otras secciones se habilitarán en los próximos hitos.
+          Calendario y Analíticas estarán disponibles en próximos hitos.
         </p>
         {userEmail && (
           <p

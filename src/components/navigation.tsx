@@ -1,4 +1,7 @@
+"use client";
+
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import {
   CalendarDays,
   ChartNoAxesColumn,
@@ -10,8 +13,8 @@ import { buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
 const navigationItems = [
-  { label: "Hoy", href: "/", icon: House, active: true },
-  { label: "Tareas", icon: ListTodo },
+  { label: "Hoy", href: "/", icon: House },
+  { label: "Tareas", href: "/tareas", icon: ListTodo },
   { label: "Calendario", icon: CalendarDays },
   { label: "Analíticas", icon: ChartNoAxesColumn },
 ];
@@ -23,6 +26,8 @@ export function Navigation({
   compact?: boolean;
   className?: string;
 }) {
+  const pathname = usePathname();
+
   return (
     <nav
       aria-label={compact ? "Navegación inferior" : "Navegación principal"}
@@ -33,7 +38,7 @@ export function Navigation({
         className,
       )}
     >
-      {navigationItems.map(({ label, href, icon: Icon, active }) => {
+      {navigationItems.map(({ label, href, icon: Icon }) => {
         if (!href) {
           return (
             <span
@@ -50,6 +55,9 @@ export function Navigation({
             </span>
           );
         }
+
+        const active =
+          href === "/" ? pathname === "/" : pathname === href || pathname.startsWith(`${href}/`);
 
         return (
           <Link

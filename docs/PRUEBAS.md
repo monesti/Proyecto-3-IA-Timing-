@@ -79,3 +79,42 @@
 | Consola, idioma y desbordamiento | Pasó | La suite de interfaz no detectó errores de navegador; textos en español y sin scroll horizontal. |
 
 **Errores encontrados y correcciones:** Vitest no cargaba `.env.local` bajo `NODE_ENV=test`; se ajustó el setup de integración. Next.js detectó una lectura de reloj durante el prerender de la ruta privada, corregida con `connection()`. Se serializaron las pruebas de acceso para evitar sesiones concurrentes y se limitó el selector del alta a su panel. Las corridas finales pasaron.
+
+## Hito 3: Gestión de tareas
+
+**Fecha:** 2026-12-06
+
+**Rama:** `feat/timing-mvp`
+
+**Resultado de las pruebas específicas:** Aprobado. Pasaron las pruebas de Acceso y tareas, lint, type-check y build.
+
+| # | Caso | Resultado |
+|---|---|---|
+| 1 | Registro de una cuenta nueva con dirección derivada de `SUPABASE_TEST_SIGNUP_EMAIL`; acepta sesión o aviso de confirmación. | Pasó |
+| 2 | Crear tarea con prioridad, fecha límite y etiqueta; editarla, completarla y comprobar persistencia al recargar. | Pasó |
+| 3 | Rechazar título y estimación vacíos, estimación decimal, cero o negativa; mostrar errores en español. | Pasó |
+| 4 | Combinar filtros de prioridad, fecha límite y etiqueta; ordenar por prioridad y fecha, dejando sin fecha al final. | Pasó |
+| 5 | Eliminar una tarea sin sesiones y archivar una tarea con historial, conservando su sesión. | Pasó |
+| 6 | Crear una tarea desde «Hoy» en escritorio y móvil; confirmar que el CTA está disponible sin cambiar de pantalla y que no hay desbordamiento horizontal. | Pasó |
+| 7 | Revisar idioma, errores de consola/página y layout a 1440, 390, 767 y 768 px. | Pasó |
+| 8 | Pruebas unitarias de validación y normalización de etiquetas. | Pasó |
+| 9 | `npm run lint` y `npm run build` (incluye TypeScript). | Pasó |
+
+**Comandos y resultado:** `npm run test:e2e -- tests/e2e/auth.spec.ts` (5/5), `npm run test:e2e -- tests/e2e/layout.spec.ts tests/e2e/tasks.spec.ts` (13/13), `npm test` (15/15), `npm run lint` (Pasó) y `npm run build` (Pasó).
+
+### Ejecución de `probar-integralidad`
+
+| Paso | Estado | Evidencia |
+|---|---|---|
+| Abrir en computador | Pasó | Playwright: pantalla «Tareas» y CTA de «Hoy» visibles a 1440 px. |
+| Abrir en celular menor a 768 px | Pasó | Playwright: CTA de «Hoy» y formulario utilizables a 390 px; «Tareas» verificada a 390 y 767 px sin desbordamiento horizontal. |
+| Acceso y autenticación | Pasó | Las 5 pruebas de Acceso pasaron. El registro usa una dirección nueva por ejecución, derivada de la variable configurada sin imprimirla. |
+| Crear tarea y validar campos | Pasó | Se probó creación válida y se bloquearon título/estimación vacíos, decimales, cero y negativos con mensajes en español. |
+| Planificar y revisar calendario | No aplica | El calendario pertenece al Hito 5 y aún no está implementado. |
+| Ejecutar temporizador y comprobar persistencia | No aplica | El temporizador pertenece al Hito 4 y aún no está implementado. |
+| Exportar datos | No aplica | La exportación pertenece al Hito 6 y aún no está implementada. |
+| Revisar consola, idioma y desbordamiento | Pasó | La suite de tareas no detectó errores de consola/página; verificó `lang="es"` y ausencia de scroll horizontal en los anchos indicados. |
+
+**Resultado de integralidad:** Aprobado para las funcionalidades disponibles en el Hito 3. Calendario, temporizador y exportación permanecen como `No aplica` hasta sus hitos correspondientes.
+
+**Errores encontrados y correcciones:** una corrida previa de Acceso falló porque el correo de prueba ya estaba registrado; la prueba ahora añade un sufijo basado en `Date.now()` antes de `@`, y la corrida posterior pasó. La primera corrida de tareas también detectó un selector de etiqueta ambiguo y avisos de renderizado dinámico; se corrigieron y las suites finales pasaron. No se detectaron errores de navegador en las corridas finales.

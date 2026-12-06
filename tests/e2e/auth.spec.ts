@@ -64,11 +64,16 @@ test("el registro válido crea una sesión o informa la confirmación por correo
   page,
 }) => {
   const credentials = getTestCredentials("SUPABASE_TEST_SIGNUP");
+  const atIndex = credentials.email.lastIndexOf("@");
+  if (atIndex <= 0 || atIndex === credentials.email.length - 1) {
+    throw new Error("SUPABASE_TEST_SIGNUP_EMAIL debe ser un correo válido.");
+  }
+  const signupEmail = `${credentials.email.slice(0, atIndex)}-${Date.now()}${credentials.email.slice(atIndex)}`;
 
   await page.goto("/acceso");
   await page.getByRole("tab", { name: "Crear cuenta" }).click();
   const signupPanel = page.getByRole("tabpanel", { name: "Crear cuenta" });
-  await signupPanel.getByLabel("Correo electrónico").fill(credentials.email);
+  await signupPanel.getByLabel("Correo electrónico").fill(signupEmail);
   await signupPanel.getByLabel("Contraseña").fill(credentials.password);
   await signupPanel.getByRole("button", { name: "Crear cuenta" }).click();
 

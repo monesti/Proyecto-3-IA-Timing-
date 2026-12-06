@@ -1,5 +1,10 @@
 import { CalendarDays, Clock3 } from "lucide-react";
+import { connection } from "next/server";
+import { Suspense } from "react";
 
+import { Alert, AlertDescription } from "@/components/ui/alert";
+import { TaskForm } from "@/features/tasks/task-form";
+import { getTaskLabels } from "@/features/tasks/queries";
 import {
   Card,
   CardContent,
@@ -10,7 +15,19 @@ import {
 
 export default function Home() {
   return (
-    <div className="mx-auto flex w-full max-w-6xl flex-col gap-10 px-4 py-8 sm:px-6 md:px-10 md:py-12">
+    <Suspense fallback={<p className="p-6 text-muted-foreground">Cargando agenda…</p>}>
+      <TodayContent />
+    </Suspense>
+  );
+}
+
+async function TodayContent() {
+  await connection();
+  const labelsResult = await getTaskLabels();
+  const labels = labelsResult.ok ? labelsResult.labels : [];
+
+  return (
+    <div className="mx-auto flex w-full max-w-6xl min-w-0 flex-col gap-10 px-4 pt-8 pb-44 sm:px-6 md:px-10 md:py-12">
         <header className="flex flex-col gap-2">
           <h1 className="text-3xl font-semibold tracking-tight sm:text-[2rem]">
             Hoy
@@ -52,7 +69,22 @@ export default function Home() {
               <span>Tu próxima sesión de foco aparecerá aquí.</span>
             </CardContent>
           </Card>
+          {!labelsResult.ok && (
+            <Alert variant="destructive">
+              <AlertDescription>
+                No se pudieron cargar tus etiquetas guardadas. Puedes escribir
+                etiquetas nuevas al crear una tarea.
+              </AlertDescription>
+            </Alert>
+          )}
         </section>
+
+        <div className="fixed inset-x-4 bottom-[calc(4.5rem+env(safe-area-inset-bottom))] z-10 md:static md:mx-auto md:mt-0 md:flex md:w-fit">
+          <TaskForm
+            labels={labels}
+            className="w-full md:min-w-64"
+          />
+        </div>
     </div>
   );
 }
