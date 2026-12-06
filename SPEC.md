@@ -59,9 +59,17 @@ entre laptop y celular.
 - Es la pantalla principal y prioriza la ejecución del día.
 - Muestra la fecha local, la agenda de hoy en orden horario y un resumen breve
   del día.
+- Incluye un botón grande y destacado `+ Nueva tarea`, con ícono `+`, en la zona
+  inferior central del contenido principal. Permite iniciar la creación sin
+  cambiar a «Tareas».
 - Si existe una sesión activa, muestra la tarea, el tiempo transcurrido y las
-  acciones para pausar o completar.
-- Permite iniciar una tarea planificada o una tarea sin horario.
+  acciones para pausar o completar. Cuando no hay una sesión activa, el control
+  de reproducción muestra la etiqueta explícita `Iniciar`.
+- Permite iniciar desde «Hoy» una tarea planificada o pendiente sin horario, y
+  crear una nueva tarea desde el botón `+ Nueva tarea`.
+- Distingue las actividades completadas en la agenda con una marca de
+  verificación, el estado `Completada` y un tratamiento visual atenuado; el
+  estado no depende únicamente del color.
 - Mantiene visibles las tareas pendientes sin bloque horario, ordenadas por
   prioridad y fecha límite.
 - Muestra avisos dentro de la aplicación para tareas vencidas y con vencimiento
@@ -190,8 +198,10 @@ entre laptop y celular.
   izquierda; la agenda de Hoy ocupa el área principal y la sesión activa queda
   inmediatamente visible. En celular, contenido en una sola columna y
   navegación compacta inferior.
-- El estilo visual exacto —colores, tipografía y botones— se definirá en
-  `DESIGN.md` después de acordar el moodboard.
+- La paleta aprobada a partir del moodboard, la tipografía, el espaciado, los
+  bordes y los estilos de botones se especifican en `DESIGN.md`.
+- Los acuerdos y cambios observados por el Focus Group se registran en
+  `docs/cambios-focus-group.md`.
 
 ### Reglas de interfaz
 
@@ -223,11 +233,15 @@ entre laptop y celular.
 - Tareas, bloques, sesiones, etiquetas y eventos sobreviven a recargas y se
   sincronizan tras iniciar sesión en otro dispositivo.
 
-## 8. Fuera de alcance
+## 8. Fuera de alcance / sprints futuros
 
 - Sincronización con Google Calendar, Apple Calendar u otros calendarios.
-- Notificaciones push del navegador o del sistema; los avisos solo aparecen
-  dentro de la aplicación.
+- Notificaciones externas o push de vencimientos, tanto del navegador como del
+  sistema. En el MVP solo aparecen avisos simples dentro de la aplicación para
+  tareas vencidas o que vencen hoy.
+- Modo oscuro.
+- Selector de paletas de colores y tipografías; el MVP utiliza la identidad
+  visual única de `DESIGN.md`.
 - Eventos y bloques de tareas recurrentes; todos los bloques del MVP son
   ocurrencias puntuales.
 - Recuperación de contraseña por correo; el MVP incluye registro e inicio de
