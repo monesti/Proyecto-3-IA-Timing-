@@ -1,21 +1,28 @@
 import { expect, test } from "@playwright/test";
 
 test.beforeEach(async ({ page }) => {
-  await page.goto("/");
+  await page.goto("/acceso");
 });
 
-test("muestra la navegación lateral en escritorio sin desbordamiento", async ({
+test("redirige a visitantes sin sesión desde una ruta privada", async ({
+  page,
+}) => {
+  await page.goto("/");
+
+  await expect(page).toHaveURL(/\/acceso$/);
+  await expect(
+    page.getByRole("heading", { name: "Tu tiempo, en orden" }),
+  ).toBeVisible();
+});
+
+test("muestra el formulario de acceso en escritorio sin desbordamiento", async ({
   page,
 }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
 
-  await expect(
-    page.getByRole("navigation", { name: "Navegación principal" }),
-  ).toBeVisible();
-  await expect(
-    page.getByRole("navigation", { name: "Navegación inferior" }),
-  ).toBeHidden();
-  await expect(page.getByRole("heading", { name: "Hoy" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Tu tiempo, en orden" }))
+    .toBeVisible();
+  await expect(page.getByRole("tab", { name: "Iniciar sesión" })).toBeVisible();
   expect(
     await page.evaluate(
       () => document.documentElement.scrollWidth <= window.innerWidth,
@@ -23,18 +30,14 @@ test("muestra la navegación lateral en escritorio sin desbordamiento", async ({
   ).toBe(true);
 });
 
-test("muestra una sola columna y navegación inferior en celular", async ({
+test("muestra el formulario en una columna y sin desplazamiento en celular", async ({
   page,
 }) => {
   for (const width of [320, 390]) {
     await page.setViewportSize({ width, height: 844 });
 
-    await expect(
-      page.getByRole("navigation", { name: "Navegación inferior" }),
-    ).toBeVisible();
-    await expect(
-      page.getByRole("navigation", { name: "Navegación principal" }),
-    ).toBeHidden();
+    await expect(page.getByRole("textbox", { name: "Correo electrónico" }))
+      .toBeVisible();
     expect(
       await page.evaluate(
         () => document.documentElement.scrollWidth <= window.innerWidth,
@@ -43,33 +46,23 @@ test("muestra una sola columna y navegación inferior en celular", async ({
   }
 });
 
-test("cambia al layout móvil bajo 768 px y al de escritorio desde 768 px", async ({
+test("mantiene el formulario usable en ambos lados del umbral de 768 px", async ({
   page,
 }) => {
   await page.setViewportSize({ width: 767, height: 900 });
-  await expect(
-    page.getByRole("navigation", { name: "Navegación inferior" }),
-  ).toBeVisible();
-  await expect(
-    page.getByRole("navigation", { name: "Navegación principal" }),
-  ).toBeHidden();
+  await expect(page.getByRole("button", { name: "Iniciar sesión" })).toBeVisible();
 
   await page.setViewportSize({ width: 768, height: 900 });
-  await expect(
-    page.getByRole("navigation", { name: "Navegación principal" }),
-  ).toBeVisible();
-  await expect(
-    page.getByRole("navigation", { name: "Navegación inferior" }),
-  ).toBeHidden();
+  await expect(page.getByRole("button", { name: "Iniciar sesión" })).toBeVisible();
 });
 
-test("mantiene el foco de teclado visible en el enlace de marca", async ({
+test("mantiene el foco de teclado visible en la marca", async ({
   page,
 }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.keyboard.press("Tab");
 
-  const brandLink = page.getByRole("link", { name: "Timing, ir a Hoy" });
+  const brandLink = page.getByRole("link", { name: "Timing" });
   await expect(brandLink).toBeFocused();
   await expect(brandLink).toHaveCSS("outline-style", "solid");
 });
@@ -79,9 +72,9 @@ test("usa español y aplica los colores aprobados de Timing", async ({
 }) => {
   await expect(page.locator("html")).toHaveAttribute("lang", "es");
   await expect(
-    page.getByRole("heading", { name: "Tu agenda" }),
+    page.getByRole("heading", { name: "Tu tiempo, en orden" }),
   ).toBeVisible();
-  await expect(page.getByText("Tu día empieza aquí")).toBeVisible();
+  await expect(page.getByRole("tab", { name: "Crear cuenta" })).toBeVisible();
   await expect(page.locator("body")).toHaveCSS(
     "background-color",
     "rgb(235, 251, 244)",
@@ -99,6 +92,8 @@ test("carga el cascarón sin errores de consola ni de página", async ({
   page.on("pageerror", (error) => errors.push(error.message));
 
   await page.reload();
-  await expect(page.getByRole("heading", { name: "Hoy" })).toBeVisible();
+  await expect(
+    page.getByRole("heading", { name: "Tu tiempo, en orden" }),
+  ).toBeVisible();
   expect(errors).toEqual([]);
 });

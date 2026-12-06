@@ -2,7 +2,9 @@ import type { ReactNode } from "react";
 import Link from "next/link";
 import { Clock3 } from "lucide-react";
 
+import { Button } from "@/components/ui/button";
 import { Navigation } from "@/components/navigation";
+import { signOut } from "@/lib/supabase/session";
 
 function Brand() {
   return (
@@ -19,7 +21,13 @@ function Brand() {
   );
 }
 
-export function AppShell({ children }: { children: ReactNode }) {
+export function AppShell({
+  children,
+  userEmail,
+}: {
+  children: ReactNode;
+  userEmail: string | null;
+}) {
   return (
     <div className="min-h-svh bg-background text-foreground md:grid md:grid-cols-[248px_minmax(0,1fr)]">
       <aside className="hidden border-r border-border bg-card md:flex md:flex-col md:px-5 md:py-7">
@@ -28,12 +36,29 @@ export function AppShell({ children }: { children: ReactNode }) {
         <p className="mt-auto border-t border-border pt-5 text-sm leading-6 text-muted-foreground">
           Las otras secciones se habilitarán en los próximos hitos.
         </p>
+        {userEmail && (
+          <p
+            className="mt-4 truncate text-sm text-muted-foreground"
+            title={userEmail}
+          >
+            {userEmail}
+          </p>
+        )}
+        <form action={signOut} className="mt-3">
+          <Button type="submit" variant="outline" className="w-full">
+            Cerrar sesión
+          </Button>
+        </form>
       </aside>
 
       <div className="flex min-h-svh min-w-0 flex-col">
         <header className="flex items-center justify-between border-b border-border bg-card px-4 py-3 md:hidden">
           <Brand />
-          <span className="text-sm font-medium text-muted-foreground">Hoy</span>
+          <form action={signOut}>
+            <Button type="submit" variant="outline">
+              Cerrar sesión
+            </Button>
+          </form>
         </header>
         <main className="min-w-0 flex-1 pb-24 md:pb-0">{children}</main>
       </div>

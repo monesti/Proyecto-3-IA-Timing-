@@ -3,7 +3,9 @@
 ## Hito 1: Inicialización y cascarón responsive
 
 **Fecha:** 2026-12-06
+
 **Rama:** `feat/timing-mvp`
+
 **Alcance de integralidad:** layout disponible. Acceso, tareas, calendario, temporizador y exportación quedan pendientes de sus hitos; no se consideran pruebas aprobadas.
 
 | # | Caso | Resultado |
@@ -33,3 +35,47 @@
 | Revisar consola, idioma y desbordamiento | Pasó | Playwright: sin errores de consola/página; interfaz en español y sin scroll horizontal. |
 
 **Errores encontrados y correcciones:** La primera pasada de Playwright mostró una advertencia de origen local para HMR; se permitió `127.0.0.1` en `allowedDevOrigins`. La corrida final pasó sin advertencias ni errores. Los pasos no implementados quedan pendientes y no se contabilizan como aprobados.
+
+## Hito 2: Esquema Supabase y acceso
+
+**Fecha:** 2026-12-06
+
+**Rama:** `feat/timing-mvp`
+
+**Estado:** Aprobado para el alcance del Hito 2; el usuario confirmó que aplicó `supabase/schema.sql`.
+
+| # | Caso local | Resultado |
+|---|---|---|
+| 1 | Validación de campos vacíos, correo inválido, contraseña ausente, contraseña menor a 6 caracteres y credenciales válidas. | Pasó |
+| 2 | Acceso responsive a 320/390 px y escritorio a 1440 px, sin desbordamiento horizontal. | Pasó |
+| 3 | Formulario usable a 767 px y 768 px. | Pasó |
+| 4 | Visitante sin sesión que abre `/` es redirigido a `/acceso`. | Pasó |
+| 5 | Navegación con teclado, idioma español y tokens aprobados. | Pasó |
+| 6 | Consola y errores de página al cargar el formulario. | Pasó |
+| 7 | ESLint, pruebas unitarias y build/type-check. | Pasó |
+
+**Comandos y resultado:** `npm run lint` (Pasó), `npm test` (Pasó, 2 archivos/8 pruebas), `npm run build` (Pasó), `npm run test:integration` (Pasó, 5 pruebas remotas) y `npx playwright test tests/e2e/auth.spec.ts tests/e2e/layout.spec.ts` (Pasó, 12 pruebas; 5 de Acceso y 7 de interfaz/integralidad).
+
+### Pruebas remotas de Acceso, RLS y concurrencia
+
+| # | Caso remoto | Resultado |
+|---|---|---|
+| 1 | Login válido con la cuenta A abre la ruta privada. | Pasó |
+| 2 | La sesión persiste después de recargar y logout vuelve a proteger la ruta privada. | Pasó |
+| 3 | Contraseña incorrecta muestra un mensaje claro; el registro crea sesión o muestra el aviso de confirmación. | Pasó |
+| 4 | RLS permite a A leer sus cinco entidades y aísla sus registros de B; bloquea la actualización e inserciones/relaciones cruzadas. | Pasó |
+| 5 | Dos inicios concurrentes con `start_timer_session` dejan exactamente una sesión activa. | Pasó |
+
+**Integralidad de Hito 2:**
+
+| Paso | Estado | Evidencia |
+|---|---|---|
+| Abrir en escritorio y celular | Pasó | Playwright: 1440 px, 320/390 px y umbral 767/768 px, sin desbordamiento. |
+| Registro, login, persistencia y logout | Pasó | Cinco pruebas E2E de acceso y protección de rutas. |
+| Crear tarea y validar duración | No aplica | Se implementa en el Hito 3. |
+| Planificar eventos y revisar calendario | No aplica | Se implementa en el Hito 5. |
+| Ejecutar temporizador y revisar persistencia | No aplica | La interfaz se implementa en el Hito 4; la atomicidad RPC sí pasó en integración. |
+| Exportar datos | No aplica | Se implementa en el Hito 6. |
+| Consola, idioma y desbordamiento | Pasó | La suite de interfaz no detectó errores de navegador; textos en español y sin scroll horizontal. |
+
+**Errores encontrados y correcciones:** Vitest no cargaba `.env.local` bajo `NODE_ENV=test`; se ajustó el setup de integración. Next.js detectó una lectura de reloj durante el prerender de la ruta privada, corregida con `connection()`. Se serializaron las pruebas de acceso para evitar sesiones concurrentes y se limitó el selector del alta a su panel. Las corridas finales pasaron.

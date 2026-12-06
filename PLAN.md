@@ -92,6 +92,7 @@ Ejecutar: `npm run test:e2e -- tests/e2e/layout.spec.ts` y `npm run build`.
 - Crear: `src/features/auth/validation.ts`, `tests/e2e/auth.spec.ts`.
 - Modificar: `.env.example`, `.gitignore`, `docs/PRUEBAS.md`, `package.json`.
 - Crear solo local e ignorado: `.env.local` a partir de `.env.example`, completado por el usuario con configuración de Supabase; nunca incluirlo en commits.
+- Para las pruebas remotas, completar además `SUPABASE_TEST_USER_A_EMAIL`, `SUPABASE_TEST_USER_A_PASSWORD`, `SUPABASE_TEST_USER_B_EMAIL`, `SUPABASE_TEST_USER_B_PASSWORD`, `SUPABASE_TEST_SIGNUP_EMAIL` y `SUPABASE_TEST_SIGNUP_PASSWORD` con cuentas dedicadas a pruebas; el usuario A no debe tener temporizadores activos. No usar cuentas personales ni una clave `service_role`.
 
 **Interfaces:**
 - `src/lib/supabase/client.ts` exporta `createClient()` para componentes de navegador.
@@ -109,7 +110,7 @@ Ejecutar: `npm run test:e2e -- tests/e2e/layout.spec.ts` y `npm run build`.
 - [ ] Registrar al menos cinco resultados aprobados en `docs/PRUEBAS.md` y ejecutar `probar-integralidad` para Acceso y persistencia de sesión.
 
 **Verificación (todos deben aprobar y quedar registrados):**
-Ejecutar: `npm run test:e2e -- tests/e2e/auth.spec.ts` y `npm run test -- --run tests/integration/supabase-rls.test.ts`, apuntando al proyecto remoto configurado para pruebas.
+Ejecutar: `npm run test:e2e -- tests/e2e/auth.spec.ts` y `npm run test:integration`, apuntando al proyecto remoto configurado para pruebas. `npm test` ejecuta solo pruebas unitarias y nunca accede a Supabase.
 
 1. Registro con correo válido crea una cuenta y permite acceder a la aplicación.
 2. Login correcto abre una sesión persistente tras recargar; logout invalida la sesión y protege rutas privadas.

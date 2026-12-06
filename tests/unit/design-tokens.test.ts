@@ -42,5 +42,6 @@ describe("tokens visuales de Timing", () => {
     expect(exampleEnvCheck.status).toBe(1);
     expect(exampleEnv).toMatch(/^NEXT_PUBLIC_SUPABASE_URL=$/m);
     expect(exampleEnv).toMatch(/^NEXT_PUBLIC_SUPABASE_ANON_KEY=$/m);
+    expect(exampleEnv).not.toMatch(/^[A-Z0-9_]+=.+$/m);
   });
 });
