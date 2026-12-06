@@ -143,3 +143,26 @@
 **Comandos y resultado:** `npm run test -- --run tests/unit/timer-date.test.ts` (Pasó, 7 pruebas), `npm run test:e2e -- tests/e2e/timer.spec.ts` (Pasó, 7 pruebas) y `npm run build` (Pasó).
 
 **Alcance de verificación:** No se ejecutó `tests/integration/timer-concurrency.test.ts` ni suites de hitos anteriores, conforme al alcance solicitado. El cambio entre tareas se verificó en Playwright de forma secuencial; la prueba separada de dos solicitudes concurrentes queda pendiente.
+
+## Hito 5: Calendario semanal y eventos
+
+**Fecha:** 2026-12-06
+
+**Rama:** `feat/timing-mvp`
+
+**SQL:** No se modificó `supabase/schema.sql`; se utilizó la tabla `calendar_blocks` existente.
+
+| # | Caso | Resultado |
+|---|---|---|
+| 1 | La agenda inicia el lunes, termina el domingo y cambia correctamente entre semanas anterior y siguiente. | Pasó |
+| 2 | Los bloques de tarea conservan `task_id` y persisten al recargar; se probaron también la edición y eliminación. | Pasó |
+| 3 | Los eventos independientes guardan `task_id` nulo, aparecen ordenados por hora y persisten al recargar. | Pasó |
+| 4 | El solapamiento muestra una advertencia clara, permite guardar ambos bloques y conserva los horarios introducidos. | Pasó |
+| 5 | Se rechazan horas iguales o anteriores con mensaje correctivo; el formulario móvil y la agenda no desbordan horizontalmente. | Pasó |
+| 6 | La pantalla se adapta a 1440, 390, 767 y 768 px, con navegación correspondiente. | Pasó |
+| 7 | Las pruebas unitarias cubren validación de fecha/hora local, asociación de tareas, rango semanal y solapamientos contiguos. | Pasó |
+| 8 | `npm run build` completa la compilación, generación de rutas y validación de TypeScript. | Pasó |
+
+**Comandos y resultado:** `npm run test -- --run tests/unit/calendar-validation.test.ts` (Pasó, 6 pruebas), `npm run test:e2e -- tests/e2e/calendar.spec.ts` (Pasó, 5 pruebas) y `npm run build` (Pasó).
+
+**Alcance de verificación:** No se ejecutaron regresiones de hitos anteriores ni la prueba de integralidad; se limitaron las verificaciones a los casos solicitados.

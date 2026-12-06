@@ -15,7 +15,7 @@ import { cn } from "@/lib/utils";
 const navigationItems = [
   { label: "Hoy", href: "/hoy", icon: House },
   { label: "Tareas", href: "/tareas", icon: ListTodo },
-  { label: "Calendario", icon: CalendarDays },
+  { label: "Calendario", href: "/calendario", icon: CalendarDays },
   { label: "Analíticas", icon: ChartNoAxesColumn },
 ];
 
