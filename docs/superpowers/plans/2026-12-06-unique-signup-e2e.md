@@ -90,11 +90,11 @@
 - Consumes: passing tests and approved available-flow integrity report from Task 2.
 - Produces: a commit on `feat/timing-mvp`, ready for the user-confirmed push and requested integration into `develop`.
 
-- [ ] **Step 1: Audit and stage only feature files**
+- [x] **Step 1: Audit and stage only feature files**
 
   Review `git status` and stage the Hito 3 implementation/tests, `tests/e2e/auth.spec.ts`, `docs/PRUEBAS.md`, and the related design/plan documents. Exclude all unrelated `docs/capturas/` changes and confirm no environment files or generated folders are staged.
 
-- [ ] **Step 2: Commit the verified work**
+- [x] **Step 2: Commit the verified work**
 
   Run: `git commit -m "fix: evita correos duplicados en prueba de registro"`
 
