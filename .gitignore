@@ -1,8 +1,11 @@
 # Variables de entorno y credenciales (CRÍTICO: evita nota 1,0)
 .env
 .env.*
+!.env.example
 *.pem
 *.key
+*.p12
+*.pfx
 
 # Node / Next.js / Vercel
 node_modules/
@@ -10,6 +13,9 @@ node_modules/
 out/
 .vercel/
 npm-debug.log*
+playwright-report/
+test-results/
+coverage/
 
 # Python
 __pycache__/
