@@ -166,3 +166,24 @@
 **Comandos y resultado:** `npm run test -- --run tests/unit/calendar-validation.test.ts` (Pasó, 6 pruebas), `npm run test:e2e -- tests/e2e/calendar.spec.ts` (Pasó, 5 pruebas) y `npm run build` (Pasó).
 
 **Alcance de verificación:** No se ejecutaron regresiones de hitos anteriores ni la prueba de integralidad; se limitaron las verificaciones a los casos solicitados.
+
+## Hito 6: Analíticas y exportación CSV
+
+**Fecha:** 2026-12-06
+
+**Rama:** `feat/timing-mvp`
+
+| # | Caso | Resultado |
+|---|---|---|
+| 1 | Rangos locales de día y semana de lunes a domingo; el selector usa la fecha local. | Pasó |
+| 2 | Los bloques solapados suman su duración completa, los eventos no suman minutos y el tiempo real se agrupa por fecha local de inicio. | Pasó |
+| 3 | Las tareas completadas comparan estimación total con tiempo real histórico; las pendientes muestran avance separado. | Pasó |
+| 4 | El CSV incluye los dos extremos, tareas archivadas elegibles, etiquetas y texto UTF-8 con escape de comillas y comas; una sesión que cruza medianoche aparece una sola vez. | Pasó |
+| 5 | Los accesos rápidos cubren hoy y los seis o veintinueve días anteriores; se rechaza un rango invertido y se informa cuando no hay filas. | Pasó |
+| 6 | La pantalla y la exportación se adaptan a 390, 767, 768 y 1440 px, sin desbordamiento horizontal. | Pasó |
+| 7 | Las pruebas unitarias específicas de analíticas y CSV. | Pasó |
+| 8 | `npm run build` completa la compilación, generación de rutas y validación de TypeScript. | Pasó |
+
+**Comandos y resultado:** `npm run test -- --run tests/unit/analytics.test.ts tests/unit/csv.test.ts` (Pasó, 11 pruebas), `npm run test:e2e -- tests/e2e/analytics-export.spec.ts` (Pasó, 6 pruebas) y `npm run build` (Pasó).
+
+**Alcance de verificación:** No se ejecutaron regresiones de hitos anteriores, lint, pruebas de integración ni `probar-integralidad`; se limitaron las verificaciones a los casos solicitados. No se modificó `supabase/schema.sql`.

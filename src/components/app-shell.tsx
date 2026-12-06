@@ -34,7 +34,7 @@ export function AppShell({
         <Brand />
         <Navigation className="mt-12" />
         <p className="mt-auto border-t border-border pt-5 text-sm leading-6 text-muted-foreground">
-          Analíticas estarán disponibles en un próximo hito.
+          Revisa tu tiempo planificado, real y el avance de tus tareas.
         </p>
         {userEmail && (
           <p
