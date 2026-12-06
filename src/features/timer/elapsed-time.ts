@@ -12,6 +12,21 @@ export function getElapsedSeconds(
   return Math.max(0, Math.floor((serverNowMs - startedAtMs) / 1000));
 }
 
+export function sumClosedSessionSeconds(
+  sessions: readonly {
+    startedAt: string;
+    endedAt: string | null;
+  }[],
+): number {
+  return sessions.reduce(
+    (total, session) =>
+      session.endedAt
+        ? total + getElapsedSeconds(session.startedAt, session.endedAt)
+        : total,
+    0,
+  );
+}
+
 export function formatElapsedTime(totalSeconds: number): string {
   if (!Number.isFinite(totalSeconds) || totalSeconds < 0) {
     throw new RangeError("El tiempo transcurrido debe ser un número no negativo.");

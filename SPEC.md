@@ -59,9 +59,9 @@ entre laptop y celular.
 - Es la pantalla principal y prioriza la ejecución del día.
 - Muestra la fecha local, la agenda de hoy en orden horario y un resumen breve
   del día.
-- Incluye un botón grande y destacado `+ Nueva tarea`, con ícono `+`, en la zona
-  inferior central del contenido principal. Permite iniciar la creación sin
-  cambiar a «Tareas».
+- Incluye un botón primario `+ Nueva tarea`, con ícono `+`, en la esquina
+  superior derecha del encabezado y conserva el acceso de creación de la zona
+  inferior. Ambos permiten iniciar la creación sin cambiar a «Tareas».
 - Si existe una sesión activa, muestra la tarea, el tiempo transcurrido y las
   acciones para pausar o completar. Cuando no hay una sesión activa, el control
   de reproducción muestra la etiqueta explícita `Iniciar`.
@@ -89,6 +89,9 @@ entre laptop y celular.
   - Prioridad Alta, Media o Baja; el valor inicial es Media.
   - Estimación obligatoria en minutos enteros y mayor que cero.
   - Fecha límite opcional.
+  - Al crear una tarea, fecha y hora de inicio locales opcionales; si se
+    completan, se crea un bloque de calendario asociado que termina según la
+    estimación de la tarea.
   - Cero o más etiquetas de texto libre, reutilizables entre tareas.
 - No se requieren proyectos ni subtareas.
 - Una tarea sin sesiones registradas puede eliminarse definitivamente. Si ya
@@ -120,6 +123,8 @@ entre laptop y celular.
 - El temporizador continúa después de superar la estimación; la estimación es
   una referencia, no un límite.
 - Pausar, completar y cambiar de pantalla no descarta sesiones ya guardadas.
+- Al reanudar una tarea, su temporizador muestra el total de sus sesiones
+  cerradas más el tiempo transcurrido de la sesión activa.
 - Completar una tarea detiene su sesión activa y conserva el tiempo registrado.
 - El estado de la sesión se conserva en el servidor; recargar o cambiar de
   dispositivo no reinicia el temporizador.

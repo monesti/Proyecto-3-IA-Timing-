@@ -22,13 +22,19 @@ async function TodayContent() {
 
   return (
     <div className="mx-auto flex w-full max-w-6xl min-w-0 flex-col gap-8 px-4 pt-8 pb-44 sm:px-6 md:px-10 md:py-12">
-      <header className="flex flex-col gap-2">
-        <h1 className="text-3xl font-semibold tracking-tight sm:text-[2rem]">
-          Hoy
-        </h1>
-        <p className="max-w-xl text-base text-muted-foreground">
-          Un espacio para decidir qué merece tu atención.
-        </p>
+      <header className="flex items-start justify-between gap-4">
+        <div className="flex min-w-0 flex-col gap-2">
+          <h1 className="text-3xl font-semibold tracking-tight sm:text-[2rem]">
+            Hoy
+          </h1>
+          <p className="max-w-xl text-base text-muted-foreground">
+            Un espacio para decidir qué merece tu atención.
+          </p>
+        </div>
+        <TaskForm
+          labels={result.ok ? result.data.labels : []}
+          className="shrink-0"
+        />
       </header>
 
       {result.ok ? (

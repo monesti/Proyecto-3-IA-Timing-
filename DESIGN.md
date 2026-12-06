@@ -65,12 +65,12 @@ Usar una escala basada en múltiplos de 4 px, priorizando la cuadrícula de 8 px
 | `2xl` | 48 px | Márgenes amplios en escritorio. |
 
 - **Escritorio:** navegación lateral; agenda y resumen en el área principal;
-  sesión del temporizador visible en la parte superior. El CTA de «Hoy» queda
-  centrado en la zona inferior del área principal.
+  sesión del temporizador visible en la parte superior. «Hoy» muestra el botón
+  `+ Nueva tarea` en la esquina superior derecha y conserva el CTA inferior.
 - **Celular, menos de 768 px:** una sola columna, sin desplazamiento horizontal
-  y navegación inferior. El CTA de «Hoy» ocupa el ancho disponible y permanece
-  visible sobre la navegación inferior; reservar espacio en el contenido para
-  que no tape la agenda.
+  y navegación inferior. «Hoy» muestra el botón `+ Nueva tarea` en el
+  encabezado y conserva el botón inferior a ancho disponible sobre la
+  navegación; reservar espacio en el contenido para que no tape la agenda.
 - Usar 16 px de margen lateral en celular y 24–32 px entre áreas principales en
   escritorio.
 
@@ -93,9 +93,10 @@ Usar una escala basada en múltiplos de 4 px, priorizando la cuadrícula de 8 px
   completo es `Nueva tarea`.
 - Usar fondo verde acción `#007A5E`, texto e ícono blancos, peso semibold,
   radio de 8 px y altura mínima de 52 px.
-- En «Hoy», ubicarlo en el centro de la zona inferior principal en escritorio.
-  En celular, mostrarlo a ancho completo sobre la navegación inferior, sin
-  cubrir el contenido.
+- En «Hoy», ubicar una instancia en la esquina superior derecha del encabezado
+  y conservar la instancia inferior centrada en escritorio. En celular, la
+  instancia del encabezado permanece visible y la inferior ocupa el ancho
+  disponible sobre la navegación, sin cubrir el contenido.
 - Mantenerlo claramente visible desde «Hoy» para crear una tarea sin cambiar a
   «Tareas».
 - Al pasar el puntero, usar `#006B52`; al enfocar con teclado, mostrar el anillo

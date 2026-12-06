@@ -12,6 +12,7 @@ function validInput(overrides: Partial<TaskInput> = {}): TaskInput {
     priority: "medium",
     estimatedMinutes: "25",
     dueDate: "",
+    startsAtLocal: "",
     labels: [],
     ...overrides,
   };
@@ -50,6 +51,21 @@ describe("validación de tareas", () => {
 
   it("acepta un título con espacios externos y una estimación entera positiva", () => {
     expect(validateTaskInput(validInput({ title: "  Leer  " }))).toEqual({});
+  });
+
+  it("acepta la fecha y hora de inicio opcionales vacías o válidas", () => {
+    expect(validateTaskInput(validInput({ startsAtLocal: "" })).startsAtLocal).toBeUndefined();
+    expect(
+      validateTaskInput(validInput({ startsAtLocal: "2026-12-06T09:30" }))
+        .startsAtLocal,
+    ).toBeUndefined();
+  });
+
+  it("rechaza una fecha y hora de inicio local imposible", () => {
+    expect(
+      validateTaskInput(validInput({ startsAtLocal: "2026-02-30T09:30" }))
+        .startsAtLocal,
+    ).toBe("Selecciona una fecha y hora de inicio válidas.");
   });
 
   it("normaliza etiquetas repetidas sin distinguir mayúsculas", () => {

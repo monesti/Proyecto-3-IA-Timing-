@@ -5,6 +5,7 @@ import {
   isTaskStatus,
   type TaskLabel,
 } from "@/features/tasks/validation";
+import { sumClosedSessionSeconds } from "@/features/timer/elapsed-time";
 
 import type {
   ActiveTimerSession,
@@ -61,6 +62,31 @@ export async function getTodayPageData(): Promise<TodayPageDataResult> {
     };
   }
 
+  let accumulatedSeconds = 0;
+  if (sessionResult.data) {
+    const closedSessionsResult = await supabase
+      .from("timer_sessions")
+      .select("started_at, ended_at")
+      .eq("user_id", user.id)
+      .eq("task_id", sessionResult.data.task_id)
+      .not("ended_at", "is", null);
+
+    if (closedSessionsResult.error) {
+      return {
+        ok: false,
+        message:
+          "No se pudo cargar el tiempo acumulado de la tarea. Inténtalo de nuevo.",
+      };
+    }
+
+    accumulatedSeconds = sumClosedSessionSeconds(
+      (closedSessionsResult.data ?? []).map(({ started_at, ended_at }) => ({
+        startedAt: started_at,
+        endedAt: ended_at,
+      })),
+    );
+  }
+
   const tasks: TodayTask[] = rows.map((task) => ({
     id: task.id,
     title: task.title,
@@ -84,6 +110,7 @@ export async function getTodayPageData(): Promise<TodayPageDataResult> {
       tasks,
       labels,
       activeSession,
+      accumulatedSeconds,
       serverNow: new Date().toISOString(),
     },
   };

@@ -4,7 +4,7 @@
 
 | Pieza | Archivo(s) generado(s) | Herramienta / Modelo | Prompt / Referencia | Respaldo visual |
 | :--- | :--- | :--- | :--- | :--- |
-| **Moodboard** | `docs/moodboard-2.jpg` | *[Gemini]* | *"Genera un moodboard de diseño UI minimalista para Timing..."* | [Prompt moodboard](<capturas/prompt-moodboard.png>) · [Moodboard](<capturas/moodboard.png>) |
+| **Moodboard** | `docs/moodboard-2.jpg` | Gemini | *"Genera un moodboard de diseño UI minimalista para Timing..."* | [Prompt moodboard](<capturas/prompt-moodboard.png>) · [Moodboard](<capturas/moodboard.png>) |
 | **Wireframes** | `docs/wireframes/hoy.html`, `tareas.html`, `calendario.html`, `analiticas.html` | GitHub Copilot (Modo Agente, skill `wireframe`) | *"Lee SPEC.md y usa la skill wireframe para generar los bocetos de las pantallas principales..."* | [Uso skill wireframe](<capturas/skill-wireframe.png>) |
 | **Diagramas (flujo y datos)** | `docs/flujo.mmd`, `docs/datos.mmd` | GitHub Copilot (Modo Agente, skill `show-me`) | *"Lee SPEC.md y usa la skill show-me para crear docs/flujo.mmd y docs/datos.mmd..."* | [Uso skill show-me](<capturas/skill show-me.png>) |
 

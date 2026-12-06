@@ -17,6 +17,7 @@ import type { ActiveTimerSession } from "@/features/today/types";
 
 export function TimerControls({
   activeSession,
+  accumulatedSeconds,
   taskTitle,
   serverNow,
   online,
@@ -25,6 +26,7 @@ export function TimerControls({
   onComplete,
 }: {
   activeSession: ActiveTimerSession | null;
+  accumulatedSeconds: number;
   taskTitle: string | null;
   serverNow: string;
   online: boolean;
@@ -38,12 +40,16 @@ export function TimerControls({
     sessionId: string;
     seconds: number;
   } | null>(null);
-  const elapsedSeconds =
+  const activeElapsedSeconds =
     sessionId && startedAt
       ? elapsedState?.sessionId === sessionId
         ? elapsedState.seconds
         : getElapsedSeconds(startedAt, serverNow)
       : 0;
+  const elapsedSeconds =
+    activeSession === null
+      ? 0
+      : accumulatedSeconds + activeElapsedSeconds;
 
   useEffect(() => {
     if (!sessionId || !startedAt) {

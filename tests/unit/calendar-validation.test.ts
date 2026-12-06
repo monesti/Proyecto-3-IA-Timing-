@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import {
+  addLocalMinutes,
   findCalendarOverlaps,
   formatCalendarDay,
   formatWeekRange,
@@ -26,6 +27,19 @@ describe("validación del calendario", () => {
     expect(isLocalDateTime("2025-02-29T09:30")).toBe(false);
     expect(isLocalDateTime("2026-12-07T24:00")).toBe(false);
     expect(isLocalDateTime("2026-12-07 09:30")).toBe(false);
+  });
+
+  it("suma minutos a una fecha y hora local sin alterar el día", () => {
+    expect(addLocalMinutes("2026-12-06T09:30", 25)).toBe("2026-12-06T09:55");
+  });
+
+  it("suma minutos locales cruzando medianoche, mes y año", () => {
+    expect(addLocalMinutes("2026-12-31T23:50", 20)).toBe("2027-01-01T00:10");
+  });
+
+  it("rechaza una hora local inválida o una duración no positiva", () => {
+    expect(() => addLocalMinutes("2026-02-30T09:30", 15)).toThrow(RangeError);
+    expect(() => addLocalMinutes("2026-12-06T09:30", 0)).toThrow(RangeError);
   });
 
   it("rechaza un evento sin nombre o con una tarea asociada", () => {

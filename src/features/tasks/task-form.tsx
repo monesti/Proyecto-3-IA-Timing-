@@ -69,6 +69,7 @@ export function TaskForm({
   const [priority, setPriority] = useState<TaskPriority>("medium");
   const [estimatedMinutes, setEstimatedMinutes] = useState("");
   const [dueDate, setDueDate] = useState("");
+  const [startsAtLocal, setStartsAtLocal] = useState("");
   const [labelInput, setLabelInput] = useState("");
   const [selectedLabels, setSelectedLabels] = useState<string[]>([]);
   const [errors, setErrors] = useState<TaskValidationErrors>({});
@@ -83,6 +84,7 @@ export function TaskForm({
         task ? String(task.estimatedMinutes) : "",
       );
       setDueDate(task?.dueDate ?? "");
+      setStartsAtLocal("");
       setSelectedLabels(task?.labels.map((label) => label.name) ?? []);
       setLabelInput("");
       setErrors({});
@@ -120,6 +122,7 @@ export function TaskForm({
       priority: rawPriority,
       estimatedMinutes: String(formData.get("estimatedMinutes") ?? ""),
       dueDate: String(formData.get("dueDate") ?? ""),
+      startsAtLocal: String(formData.get("startsAtLocal") ?? ""),
       labels: selectedLabels,
     };
     const validationErrors = validateTaskInput(input);
@@ -297,6 +300,41 @@ export function TaskForm({
                 </FieldError>
               )}
             </Field>
+
+            {!task && (
+              <Field data-invalid={Boolean(errors.startsAtLocal)}>
+                <FieldLabel htmlFor={`${formId}-starts-at-local`}>
+                  Fecha y hora de inicio{" "}
+                  <span className="font-normal text-muted-foreground">
+                    (opcional)
+                  </span>
+                </FieldLabel>
+                <Input
+                  id={`${formId}-starts-at-local`}
+                  name="startsAtLocal"
+                  type="datetime-local"
+                  value={startsAtLocal}
+                  onChange={(event) =>
+                    setStartsAtLocal(event.currentTarget.value)
+                  }
+                  aria-invalid={Boolean(errors.startsAtLocal)}
+                  aria-describedby={
+                    errors.startsAtLocal
+                      ? `${formId}-starts-at-local-error`
+                      : `${formId}-starts-at-local-description`
+                  }
+                />
+                <FieldDescription id={`${formId}-starts-at-local-description`}>
+                  Se añadirá al Calendario y su fin se calculará con la
+                  estimación.
+                </FieldDescription>
+                {errors.startsAtLocal && (
+                  <FieldError id={`${formId}-starts-at-local-error`}>
+                    {errors.startsAtLocal}
+                  </FieldError>
+                )}
+              </Field>
+            )}
 
             <Field>
               <FieldLabel htmlFor={`${formId}-label-input`}>Etiquetas</FieldLabel>

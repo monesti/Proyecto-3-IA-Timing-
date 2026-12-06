@@ -236,3 +236,37 @@ La corrida completa identificó dos condiciones de sincronización/selección en
 2. La prueba de orden leía la lista inmediatamente después de cambiar el filtro de prioridad. Se añadió una espera explícita a que la tarea de prioridad baja vuelva a estar visible antes de comparar el orden.
 
 Las 11 pruebas E2E afectadas pasaron tras las correcciones y `npm run lint` volvió a pasar. No quedan errores funcionales o de usabilidad identificados en el alcance revisado.
+
+## Ajustes en `main`: temporizador, acceso a tareas y horario automático
+
+**Fecha:** 2026-12-06
+
+**Alcance:** acumular el tiempo de sesiones cerradas al reanudar, añadir el CTA
+superior de «Hoy» conservando el inferior y permitir crear un bloque de
+calendario al asignar fecha/hora de inicio a una tarea.
+
+| # | Caso | Resultado |
+|---|---|---|
+| 1 | Pausar y reanudar conserva el historial y muestra como transcurrido el tiempo acumulado de la tarea. | Pasó |
+| 2 | Los botones superior e inferior de «Nueva tarea» abren el formulario en escritorio y celular, sin desbordamiento horizontal. | Pasó |
+| 3 | Crear una tarea sin fecha/hora de inicio no crea un bloque de calendario. | Pasó |
+| 4 | Crear una tarea con inicio genera un único bloque asociado y calcula el fin sumando la estimación, incluso al cruzar el año. | Pasó |
+| 5 | Si el bloque automático se solapa, la tarea y su bloque se guardan y se muestra el aviso de solapamiento. | Pasó |
+| 6 | Crear, editar y completar una tarea conserva el resultado al recargar. | Pasó |
+| 7 | Pruebas unitarias de temporizador, validación de calendario, validación de tareas y rollback al fallar la creación del bloque. | Pasó, 28 pruebas |
+| 8 | `npm run lint` y `npm run build` (incluye TypeScript). | Pasó |
+
+**Comandos y resultado:** `npm run test -- --run
+tests/unit/timer-date.test.ts tests/unit/calendar-validation.test.ts
+tests/unit/task-validation.test.ts tests/unit/task-actions.test.ts` (Pasó, 4
+archivos/28 pruebas); Playwright enfocado en los seis casos anteriores (Pasó,
+6/6); `npm run lint` (Pasó); `npm run build` (Pasó).
+
+**Corrección durante la verificación:** el primer build detectó que la consulta
+de Supabase devolvía marcas `started_at`/`ended_at`, mientras el helper usa
+`startedAt`/`endedAt`. Se adaptaron las propiedades en el límite de consulta y
+las comprobaciones finales pasaron. Tras ese ajuste, se repitió la prueba E2E
+de pausa/reanudación (Pasó, 1/1).
+
+No se modificaron `supabase/schema.sql`, políticas RLS ni código de Analíticas.
+No se leyó ni imprimió `.env.local`; no se hicieron commits, push ni merge.

@@ -259,6 +259,7 @@ export function TodayAgenda({ data }: { data: TodayPageData }) {
 
       <TimerControls
         activeSession={data.activeSession}
+        accumulatedSeconds={data.accumulatedSeconds}
         taskTitle={activeTask?.title ?? null}
         serverNow={data.serverNow}
         online={online}

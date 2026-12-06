@@ -155,6 +155,15 @@ async function getSessions(
   return data ?? [];
 }
 
+function elapsedSeconds(value: string | null) {
+  if (!value) {
+    throw new Error("No se encontró el tiempo transcurrido de la sesión.");
+  }
+
+  const [hours, minutes, seconds] = value.split(":").map(Number);
+  return hours * 3600 + minutes * 60 + seconds;
+}
+
 async function cleanupTestData() {
   const client = await createUserClient();
 
@@ -394,6 +403,11 @@ test("pausar y reanudar conserva cada sesión", async ({ page }) => {
 
   const taskRow = unscheduledTaskRow(page, title);
   await taskRow.getByRole("button", { name: "Iniciar", exact: true }).click();
+  const activeTimer = page.locator('[aria-label="Sesión activa"]');
+  const elapsedDisplay = activeTimer.getByLabel("Tiempo transcurrido");
+  await expect(elapsedDisplay).toBeVisible();
+  await page.waitForTimeout(2200);
+  const elapsedBeforePause = elapsedSeconds(await elapsedDisplay.textContent());
   await page.getByRole("button", { name: "Pausar", exact: true }).click();
   await expect(page.getByText("Temporizador pausado.", { exact: true })).toBeVisible();
 
@@ -409,6 +423,16 @@ test("pausar y reanudar conserva cada sesión", async ({ page }) => {
   await expect(page.locator('[aria-label="Sesión activa"]')).toContainText(
     title,
   );
+  await expect
+    .poll(async () =>
+      elapsedSeconds(
+        await page
+          .locator('[aria-label="Sesión activa"]')
+          .getByLabel("Tiempo transcurrido")
+          .textContent(),
+      ),
+    )
+    .toBeGreaterThanOrEqual(elapsedBeforePause);
   await expect
     .poll(async () => (await getSessions(client, taskId)).length)
     .toBe(2);
@@ -475,6 +499,34 @@ test("sin conexión bloquea acciones y al reconectar sincroniza la agenda", asyn
       exact: true,
     }),
   ).toBeEnabled();
+});
+
+test("los accesos superior e inferior abren Nueva tarea en escritorio y móvil", async ({
+  page,
+}) => {
+  for (const width of [1440, 390]) {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto("/hoy");
+    const triggers = page.getByRole("button", {
+      name: "Nueva tarea",
+      exact: true,
+    });
+    await expect(triggers).toHaveCount(2);
+
+    for (const trigger of [triggers.nth(0), triggers.nth(1)]) {
+      await trigger.click();
+      const dialog = page.getByRole("dialog");
+      await expect(dialog).toBeVisible();
+      await dialog.getByRole("button", { name: "Cancelar" }).click();
+      await expect(dialog).toBeHidden();
+    }
+
+    const dimensions = await page.evaluate(() => ({
+      clientWidth: document.documentElement.clientWidth,
+      scrollWidth: document.documentElement.scrollWidth,
+    }));
+    expect(dimensions.scrollWidth).toBeLessThanOrEqual(dimensions.clientWidth);
+  }
 });
 
 test("Hoy se adapta a móvil y escritorio sin desbordamiento horizontal", async ({

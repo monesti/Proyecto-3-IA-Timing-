@@ -32,5 +32,6 @@ export type TodayPageData = {
   tasks: TodayTask[];
   labels: TaskLabel[];
   activeSession: ActiveTimerSession | null;
+  accumulatedSeconds: number;
   serverNow: string;
 };

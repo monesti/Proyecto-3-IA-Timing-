@@ -4,6 +4,8 @@ import { revalidatePath } from "next/cache";
 
 import { getCurrentUser } from "@/lib/supabase/session";
 import { createClient } from "@/lib/supabase/server";
+import { addLocalMinutes } from "@/features/calendar/calendar-validation";
+import { saveCalendarBlock } from "@/features/calendar/actions";
 
 import {
   isTaskPriority,
@@ -54,6 +56,9 @@ export async function saveTaskAction(
     estimated_minutes: Number(input.estimatedMinutes),
     due_date: input.dueDate || null,
   };
+  const scheduledEndAtLocal = input.startsAtLocal
+    ? addLocalMinutes(input.startsAtLocal, Number(input.estimatedMinutes))
+    : null;
 
   if (!taskId) {
     const { data: task, error } = await supabase
@@ -92,6 +97,52 @@ export async function saveTaskAction(
             : "No se pudieron guardar las etiquetas. La tarea no se guardó; inténtalo de nuevo.",
         };
       }
+    }
+
+    if (input.startsAtLocal && scheduledEndAtLocal) {
+      const blockResult = await saveCalendarBlock({
+        type: "task",
+        taskId: task.id,
+        title: taskValues.title,
+        startsAtLocal: input.startsAtLocal,
+        endsAtLocal: scheduledEndAtLocal,
+      });
+
+      if (!blockResult.ok) {
+        const { data: removedTask, error: rollbackError } = await supabase
+          .from("tasks")
+          .delete()
+          .eq("id", task.id)
+          .eq("user_id", user.id)
+          .select("id")
+          .maybeSingle();
+
+        revalidateTaskPaths();
+        revalidatePath("/calendario");
+
+        if (rollbackError || !removedTask) {
+          return {
+            ok: false,
+            message:
+              "No se pudo guardar el horario ni deshacer la tarea. Revisa tus tareas e inténtalo de nuevo.",
+          };
+        }
+
+        return {
+          ok: false,
+          message:
+            "No se pudo guardar el horario. La tarea no se creó; inténtalo de nuevo.",
+        };
+      }
+
+      revalidateTaskPaths();
+      return {
+        ok: true,
+        message:
+          blockResult.overlaps.length > 0
+            ? "Tarea creada y añadida al calendario; su horario se solapa con otro bloque."
+            : "Tarea creada y añadida al calendario.",
+      };
     }
 
     revalidateTaskPaths();

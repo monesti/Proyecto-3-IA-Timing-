@@ -1,3 +1,8 @@
+import {
+  addLocalMinutes,
+  isLocalDateTime,
+} from "@/features/calendar/calendar-validation";
+
 export type TaskPriority = "high" | "medium" | "low";
 export type TaskStatus = "pending" | "completed";
 
@@ -6,11 +11,15 @@ export type TaskInput = {
   priority: string;
   estimatedMinutes: string;
   dueDate: string;
+  startsAtLocal: string;
   labels: string[];
 };
 
 export type TaskValidationErrors = Partial<
-  Record<"title" | "priority" | "estimatedMinutes" | "dueDate", string>
+  Record<
+    "title" | "priority" | "estimatedMinutes" | "dueDate" | "startsAtLocal",
+    string
+  >
 >;
 
 export type TaskLabel = {
@@ -78,6 +87,22 @@ export function validateTaskInput(input: TaskInput): TaskValidationErrors {
     errors.dueDate = "Elige una fecha límite válida.";
   }
 
+  if (input.startsAtLocal && !isLocalDateTime(input.startsAtLocal)) {
+    errors.startsAtLocal =
+      "Selecciona una fecha y hora de inicio válidas.";
+  } else if (input.startsAtLocal && !errors.estimatedMinutes) {
+    try {
+      addLocalMinutes(input.startsAtLocal, estimateValue);
+    } catch (error) {
+      if (!(error instanceof RangeError)) {
+        throw error;
+      }
+
+      errors.startsAtLocal =
+        "La duración estimada no permite calcular una hora final válida.";
+    }
+  }
+
   return errors;
 }
 
@@ -87,6 +112,7 @@ export function parseTaskInput(formData: FormData) {
     priority: String(formData.get("priority") ?? ""),
     estimatedMinutes: String(formData.get("estimatedMinutes") ?? ""),
     dueDate: String(formData.get("dueDate") ?? ""),
+    startsAtLocal: String(formData.get("startsAtLocal") ?? ""),
     labels: normalizeLabels(
       formData.getAll("labels").map((label) => String(label)),
     ),

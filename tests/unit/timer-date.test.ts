@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import {
   formatElapsedTime,
   getElapsedSeconds,
+  sumClosedSessionSeconds,
 } from "../../src/features/timer/elapsed-time";
 import {
   comparePendingTasks,
@@ -70,5 +71,36 @@ describe("fechas locales del temporizador", () => {
   it("muestra horas, minutos y segundos con cifras tabulares", () => {
     expect(formatElapsedTime(0)).toBe("00:00:00");
     expect(formatElapsedTime(3661)).toBe("01:01:01");
+  });
+
+  it("suma todas las sesiones cerradas e ignora la sesión activa", () => {
+    expect(
+      sumClosedSessionSeconds([
+        {
+          startedAt: "2026-12-06T14:00:00.000Z",
+          endedAt: "2026-12-06T14:02:10.000Z",
+        },
+        {
+          startedAt: "2026-12-06T14:30:00.000Z",
+          endedAt: "2026-12-06T14:31:15.000Z",
+        },
+        {
+          startedAt: "2026-12-06T15:00:00.000Z",
+          endedAt: null,
+        },
+      ]),
+    ).toBe(205);
+  });
+
+  it("devuelve cero cuando no hay sesiones cerradas", () => {
+    expect(sumClosedSessionSeconds([])).toBe(0);
+    expect(
+      sumClosedSessionSeconds([
+        {
+          startedAt: "2026-12-06T15:00:00.000Z",
+          endedAt: null,
+        },
+      ]),
+    ).toBe(0);
   });
 });

@@ -36,6 +36,7 @@ async function createTask(
     estimate?: string;
     dueDate?: string;
     label?: string;
+    startsAtLocal?: string;
   },
 ) {
   await page.getByRole("button", { name: "Nueva tarea", exact: true }).first().click();
@@ -52,6 +53,12 @@ async function createTask(
 
   if (task.dueDate) {
     await dialog.getByLabel("Fecha límite (opcional)").fill(task.dueDate);
+  }
+
+  if (task.startsAtLocal) {
+    await dialog
+      .getByLabel("Fecha y hora de inicio (opcional)")
+      .fill(task.startsAtLocal);
   }
 
   if (task.label) {
@@ -193,6 +200,106 @@ test("crea, edita y completa una tarea que persiste al recargar", async ({
     ).toBeVisible();
   } finally {
     await cleanupTestData([originalTitle, updatedTitle], [`proyecto-${suffix}`]);
+  }
+});
+
+test("una tarea sin inicio opcional no crea un bloque de calendario", async ({
+  page,
+}) => {
+  const title = `Sin horario ${Date.now()}`;
+
+  await page.goto("/tareas");
+  try {
+    await createTask(page, { title });
+    const { client, taskId } = await selectTaskId(title);
+    const { data: blocks, error } = await client
+      .from("calendar_blocks")
+      .select("id")
+      .eq("task_id", taskId);
+
+    expect(error).toBeNull();
+    expect(blocks).toEqual([]);
+  } finally {
+    await cleanupTestData([title]);
+  }
+});
+
+test("crea un bloque vinculado y calcula el fin cruzando año", async ({
+  page,
+}) => {
+  const title = `Con horario ${Date.now()}`;
+
+  await page.goto("/tareas");
+  try {
+    await createTask(page, {
+      title,
+      estimate: "40",
+      startsAtLocal: "2099-12-31T23:40",
+    });
+    await expect(
+      page.getByRole("status").filter({
+        hasText: "Tarea creada y añadida al calendario.",
+      }),
+    ).toBeVisible();
+
+    const { client, taskId } = await selectTaskId(title);
+    const { data: blocks, error } = await client
+      .from("calendar_blocks")
+      .select("task_id, starts_at_local, ends_at_local")
+      .eq("task_id", taskId);
+
+    expect(error).toBeNull();
+    expect(blocks).toHaveLength(1);
+    expect(blocks?.[0].task_id).toBe(taskId);
+    expect(blocks?.[0].starts_at_local.replace(" ", "T").slice(0, 16)).toBe(
+      "2099-12-31T23:40",
+    );
+    expect(blocks?.[0].ends_at_local.replace(" ", "T").slice(0, 16)).toBe(
+      "2100-01-01T00:20",
+    );
+  } finally {
+    await cleanupTestData([title]);
+  }
+});
+
+test("el horario automático permite y avisa solapamientos", async ({ page }) => {
+  const suffix = Date.now();
+  const existingTitle = `Bloque existente ${suffix}`;
+  const scheduledTitle = `Bloque solapado ${suffix}`;
+
+  await page.goto("/tareas");
+  try {
+    await createTask(page, { title: existingTitle });
+    const { client, taskId: existingTaskId } =
+      await selectTaskId(existingTitle);
+    const { error: blockError } = await client.from("calendar_blocks").insert({
+      task_id: existingTaskId,
+      type: "task",
+      title: existingTitle,
+      starts_at_local: "2099-01-01T10:10:00",
+      ends_at_local: "2099-01-01T10:20:00",
+    });
+    if (blockError) {
+      throw new Error("No se pudo preparar el bloque para la prueba.");
+    }
+
+    await createTask(page, {
+      title: scheduledTitle,
+      startsAtLocal: "2099-01-01T10:00",
+    });
+    await expect(
+      page.getByRole("status").filter({ hasText: "se solapa con otro bloque" }),
+    ).toBeVisible();
+
+    const { taskId } = await selectTaskId(scheduledTitle);
+    const { data: blocks, error } = await client
+      .from("calendar_blocks")
+      .select("task_id")
+      .eq("task_id", taskId);
+    expect(error).toBeNull();
+    expect(blocks).toHaveLength(1);
+  } finally {
+    await cleanupTestData([existingTitle, scheduledTitle]);
   }
 });
 

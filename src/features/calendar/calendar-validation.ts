@@ -13,6 +13,25 @@ export function isLocalDateTime(value: string): boolean {
   return Boolean(match && isLocalDate(match[1]));
 }
 
+export function addLocalMinutes(value: string, minutes: number): string {
+  if (!isLocalDateTime(value) || !Number.isSafeInteger(minutes) || minutes <= 0) {
+    throw new RangeError("La fecha, hora y duración deben ser válidas.");
+  }
+
+  const end = new Date(`${value}:00.000Z`);
+  end.setUTCMinutes(end.getUTCMinutes() + minutes);
+  if (!Number.isFinite(end.getTime())) {
+    throw new RangeError("No se pudo calcular una hora final válida.");
+  }
+
+  const result = end.toISOString().slice(0, 16);
+  if (!isLocalDateTime(result)) {
+    throw new RangeError("La hora final queda fuera del rango permitido.");
+  }
+
+  return result;
+}
+
 export function validateCalendarBlockInput(
   input: CalendarBlockInput,
 ): CalendarBlockErrors {
