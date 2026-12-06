@@ -24,7 +24,9 @@ async function signIn(page: Page) {
   await page.getByLabel("Correo electrónico").fill(credentials.email);
   await page.getByLabel("Contraseña").fill(credentials.password);
   await page.getByRole("button", { name: "Iniciar sesión" }).click();
-  await expect(page.getByRole("heading", { name: "Hoy" })).toBeVisible();
+  await expect(
+    page.getByRole("heading", { name: "Hoy", exact: true }),
+  ).toBeVisible();
 }
 
 test("una sesión válida abre una ruta privada", async ({ page }) => {
@@ -35,7 +37,9 @@ test("la sesión sigue activa después de recargar", async ({ page }) => {
   await signIn(page);
   await page.reload();
 
-  await expect(page.getByRole("heading", { name: "Hoy" })).toBeVisible();
+  await expect(
+    page.getByRole("heading", { name: "Hoy", exact: true }),
+  ).toBeVisible();
 });
 
 test("cerrar sesión protege de nuevo la ruta privada", async ({ page }) => {
@@ -77,7 +81,15 @@ test("el registro válido crea una sesión o informa la confirmación por correo
   await signupPanel.getByLabel("Contraseña").fill(credentials.password);
   await signupPanel.getByRole("button", { name: "Crear cuenta" }).click();
 
-  const hasSession = page.getByRole("heading", { name: "Hoy" });
-  const confirmationNotice = page.getByRole("status");
+  const hasSession = page.getByRole("heading", {
+    name: "Hoy",
+    exact: true,
+  });
+  const confirmationNotice = page
+    .getByRole("status")
+    .filter({
+      hasText:
+        "Si el correo puede registrarse, recibirás un mensaje para confirmar tu cuenta.",
+    });
   await expect(hasSession.or(confirmationNotice)).toBeVisible();
 });

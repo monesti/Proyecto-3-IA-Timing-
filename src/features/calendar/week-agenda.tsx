@@ -24,7 +24,7 @@ import {
 } from "@/components/ui/alert-dialog";
 import { Separator } from "@/components/ui/separator";
 import { cn } from "@/lib/utils";
-import { getLocalDateString } from "@/lib/local-date";
+import { useLocalDate } from "@/lib/use-local-date";
 import { deleteCalendarBlock } from "./actions";
 import { CalendarBlockForm } from "./calendar-block-form";
 import {
@@ -42,17 +42,30 @@ import type {
   CalendarTaskOption,
 } from "./types";
 
+const EMPTY_BLOCKS: CalendarBlock[] = [];
+
 export function WeekAgenda({ tasks }: { tasks: CalendarTaskOption[] }) {
-  const [weekStart, setWeekStart] = useState<string | null>(null);
-  const [blocks, setBlocks] = useState<CalendarBlock[]>([]);
-  const [loadError, setLoadError] = useState("");
+  const localDate = useLocalDate();
+  const [selectedWeekStart, setSelectedWeekStart] = useState<string | null>(
+    null,
+  );
+  const weekStart = useMemo(
+    () =>
+      selectedWeekStart ??
+      (localDate ? getWeekStart(localDate) : null),
+    [localDate, selectedWeekStart],
+  );
+  const [loadState, setLoadState] = useState<{
+    weekStart: string;
+    blocks: CalendarBlock[];
+    error: string;
+  } | null>(null);
   const [operationError, setOperationError] = useState("");
   const [overlapNotice, setOverlapNotice] = useState<CalendarBlock[]>([]);
   const [pending, startTransition] = useTransition();
-
-  useEffect(() => {
-    setWeekStart(getWeekStart(getLocalDateString(new Date())));
-  }, []);
+  const currentLoad = loadState?.weekStart === weekStart ? loadState : null;
+  const blocks = currentLoad?.blocks ?? EMPTY_BLOCKS;
+  const loadError = currentLoad?.error ?? "";
 
   useEffect(() => {
     if (!weekStart) {
@@ -60,18 +73,29 @@ export function WeekAgenda({ tasks }: { tasks: CalendarTaskOption[] }) {
     }
 
     let active = true;
-    setLoadError("");
     startTransition(async () => {
-      const result = await getCalendarBlocks(weekStart);
-      if (!active) {
-        return;
-      }
+      try {
+        const result = await getCalendarBlocks(weekStart);
+        if (!active) {
+          return;
+        }
 
-      if (!result.ok) {
-        setLoadError(result.message);
-        setBlocks([]);
-      } else {
-        setBlocks(result.blocks);
+        setLoadState({
+          weekStart,
+          blocks: result.ok ? result.blocks : [],
+          error: result.ok ? "" : result.message,
+        });
+      } catch (error) {
+        if (error instanceof Error && active) {
+          setLoadState({
+            weekStart,
+            blocks: [],
+            error:
+              "No se pudo cargar el calendario. Comprueba tu conexión e inténtalo de nuevo.",
+          });
+        } else if (!(error instanceof Error)) {
+          throw error;
+        }
       }
     });
 
@@ -114,13 +138,21 @@ export function WeekAgenda({ tasks }: { tasks: CalendarTaskOption[] }) {
       const savedBlock = result.block;
       const savedWeek = getWeekStart(savedBlock.startsAtLocal.slice(0, 10));
       if (savedWeek !== weekStart) {
-        setWeekStart(savedWeek);
+        setSelectedWeekStart(savedWeek);
       } else {
-        setBlocks((current) => {
-          const next = current.filter((block) => block.id !== savedBlock.id);
-          return [...next, savedBlock].sort((a, b) =>
-            a.startsAtLocal.localeCompare(b.startsAtLocal),
+        setLoadState((current) => {
+          const currentBlocks =
+            current?.weekStart === savedWeek ? current.blocks : [];
+          const next = currentBlocks.filter(
+            (block) => block.id !== savedBlock.id,
           );
+          return {
+            weekStart: savedWeek,
+            blocks: [...next, savedBlock].sort((a, b) =>
+              a.startsAtLocal.localeCompare(b.startsAtLocal),
+            ),
+            error: "",
+          };
         });
       }
     }
@@ -134,11 +166,21 @@ export function WeekAgenda({ tasks }: { tasks: CalendarTaskOption[] }) {
     }
     setOperationError("");
     setOverlapNotice([]);
-    setWeekStart(shiftWeek(weekStart, direction));
+    setSelectedWeekStart(shiftWeek(weekStart, direction));
   }
 
   function showDeletedBlock(blockId: string) {
-    setBlocks((current) => current.filter((block) => block.id !== blockId));
+    if (weekStart) {
+      setLoadState((current) => {
+        if (current?.weekStart !== weekStart) {
+          return current;
+        }
+        return {
+          ...current,
+          blocks: current.blocks.filter((block) => block.id !== blockId),
+        };
+      });
+    }
     setOperationError("");
   }
 
@@ -188,7 +230,9 @@ export function WeekAgenda({ tasks }: { tasks: CalendarTaskOption[] }) {
               size="sm"
               disabled={!weekStart || pending}
               onClick={() =>
-                setWeekStart(getWeekStart(getLocalDateString(new Date())))
+                setSelectedWeekStart(
+                  localDate ? getWeekStart(localDate) : null,
+                )
               }
             >
               Esta semana

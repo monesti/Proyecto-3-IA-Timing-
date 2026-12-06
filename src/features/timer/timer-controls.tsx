@@ -32,28 +32,36 @@ export function TimerControls({
   onPause: () => void;
   onComplete: () => void;
 }) {
-  const [elapsedSeconds, setElapsedSeconds] = useState(() =>
-    activeSession ? getElapsedSeconds(activeSession.startedAt, serverNow) : 0,
-  );
+  const sessionId = activeSession?.id ?? null;
+  const startedAt = activeSession?.startedAt ?? null;
+  const [elapsedState, setElapsedState] = useState<{
+    sessionId: string;
+    seconds: number;
+  } | null>(null);
+  const elapsedSeconds =
+    sessionId && startedAt
+      ? elapsedState?.sessionId === sessionId
+        ? elapsedState.seconds
+        : getElapsedSeconds(startedAt, serverNow)
+      : 0;
 
   useEffect(() => {
-    if (!activeSession) {
-      setElapsedSeconds(0);
+    if (!sessionId || !startedAt) {
       return;
     }
 
-    const elapsedAtSync = getElapsedSeconds(activeSession.startedAt, serverNow);
+    const elapsedAtSync = getElapsedSeconds(startedAt, serverNow);
     const syncedAt = performance.now();
-    setElapsedSeconds(elapsedAtSync);
-
     const intervalId = window.setInterval(() => {
-      setElapsedSeconds(
-        elapsedAtSync + Math.floor((performance.now() - syncedAt) / 1000),
-      );
+      setElapsedState({
+        sessionId,
+        seconds:
+          elapsedAtSync + Math.floor((performance.now() - syncedAt) / 1000),
+      });
     }, 250);
 
     return () => window.clearInterval(intervalId);
-  }, [activeSession, serverNow]);
+  }, [sessionId, serverNow, startedAt]);
 
   return (
     <Card

@@ -23,7 +23,9 @@ async function signIn(page: Page) {
   await page.getByLabel("Correo electrónico").fill(credentials.email);
   await page.getByLabel("Contraseña").fill(credentials.password);
   await page.getByRole("button", { name: "Iniciar sesión" }).click();
-  await expect(page.getByRole("heading", { name: "Hoy" })).toBeVisible();
+  await expect(
+    page.getByRole("heading", { name: "Hoy", exact: true }),
+  ).toBeVisible();
 }
 
 async function createTask(
@@ -292,6 +294,9 @@ test("combina filtros y ordena por prioridad y fecha límite", async ({
 
     await priorityFilter.click();
     await page.getByRole("option", { name: "Todas", exact: true }).click();
+    await expect(
+      pendingList.getByText(lowPriority, { exact: true }),
+    ).toBeVisible();
     const allOrderedTitles = await pendingList.locator("li").allTextContents();
     const mediumIndex = allOrderedTitles.findIndex((text) =>
       text.includes(mediumPriority),

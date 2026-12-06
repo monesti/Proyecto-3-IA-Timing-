@@ -1,10 +1,10 @@
 "use client";
 
-import { useEffect, useState, useTransition } from "react";
+import { useEffect, useMemo, useState, useTransition } from "react";
 
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { getLocalDateString } from "@/lib/local-date";
+import { useLocalDate } from "@/lib/use-local-date";
 import { getAnalytics, type AnalyticsResult } from "./queries";
 import { AnalyticsSummary } from "./analytics-summary";
 import { PeriodSelector } from "./period-selector";
@@ -12,14 +12,23 @@ import type { AnalyticsPeriod } from "./analytics";
 import { CsvForm } from "@/features/export/csv-form";
 
 export function AnalyticsDashboard() {
-  const [period, setPeriod] = useState<AnalyticsPeriod | null>(null);
-  const [result, setResult] = useState<AnalyticsResult | null>(null);
-  const [requestError, setRequestError] = useState("");
+  const localDate = useLocalDate();
+  const [selectedPeriod, setSelectedPeriod] =
+    useState<AnalyticsPeriod | null>(null);
+  const period = useMemo(
+    () =>
+      selectedPeriod ??
+      (localDate ? { kind: "week" as const, date: localDate } : null),
+    [localDate, selectedPeriod],
+  );
+  const [loadState, setLoadState] = useState<{
+    periodKey: string;
+    result: AnalyticsResult | null;
+    error: string;
+  } | null>(null);
   const [pending, startTransition] = useTransition();
-
-  useEffect(() => {
-    setPeriod({ kind: "week", date: getLocalDateString(new Date()) });
-  }, []);
+  const periodKey = period ? `${period.kind}:${period.date}` : "";
+  const currentLoad = loadState?.periodKey === periodKey ? loadState : null;
 
   useEffect(() => {
     if (!period) {
@@ -27,19 +36,20 @@ export function AnalyticsDashboard() {
     }
 
     let active = true;
-    setResult(null);
-    setRequestError("");
     startTransition(async () => {
       try {
         const nextResult = await getAnalytics(period);
         if (active) {
-          setResult(nextResult);
+          setLoadState({ periodKey, result: nextResult, error: "" });
         }
       } catch {
         if (active) {
-          setRequestError(
-            "No se pudieron cargar las analíticas. Comprueba tu conexión e inténtalo de nuevo.",
-          );
+          setLoadState({
+            periodKey,
+            result: null,
+            error:
+              "No se pudieron cargar las analíticas. Comprueba tu conexión e inténtalo de nuevo.",
+          });
         }
       }
     });
@@ -47,7 +57,7 @@ export function AnalyticsDashboard() {
     return () => {
       active = false;
     };
-  }, [period]);
+  }, [period, periodKey]);
 
   return (
     <div className="mx-auto flex w-full max-w-6xl min-w-0 flex-col gap-6 px-4 py-8 sm:px-6 md:px-10 md:py-12">
@@ -69,7 +79,7 @@ export function AnalyticsDashboard() {
           <PeriodSelector
             period={period}
             disabled={pending || !period}
-            onChange={setPeriod}
+            onChange={setSelectedPeriod}
           />
           {pending && (
             <p role="status" className="mt-4 text-sm text-muted-foreground">
@@ -79,19 +89,21 @@ export function AnalyticsDashboard() {
         </CardContent>
       </Card>
 
-      {requestError && (
+      {currentLoad?.error && (
         <Alert variant="destructive">
           <AlertTitle>No se pudieron cargar las analíticas</AlertTitle>
-          <AlertDescription>{requestError}</AlertDescription>
+          <AlertDescription>{currentLoad.error}</AlertDescription>
         </Alert>
       )}
-      {result && !result.ok && (
+      {currentLoad?.result && !currentLoad.result.ok && (
         <Alert variant="destructive">
           <AlertTitle>No se pudieron cargar las analíticas</AlertTitle>
-          <AlertDescription>{result.message}</AlertDescription>
+          <AlertDescription>{currentLoad.result.message}</AlertDescription>
         </Alert>
       )}
-      {result?.ok && <AnalyticsSummary summary={result.summary} />}
+      {currentLoad?.result?.ok && (
+        <AnalyticsSummary summary={currentLoad.result.summary} />
+      )}
 
       <CsvForm />
     </div>

@@ -1,9 +1,5 @@
 import type { TaskPriority } from "@/features/tasks/validation";
-import {
-  getLocalDateString,
-  isLocalDate,
-  nextLocalDate,
-} from "../../lib/local-date";
+import { isLocalDate } from "../../lib/local-date";
 
 export { getLocalDateString, isLocalDate, nextLocalDate } from "../../lib/local-date";
 

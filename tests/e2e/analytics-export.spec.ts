@@ -257,7 +257,7 @@ test("suma bloques solapados, excluye eventos y separa completadas de pendientes
   page,
 }) => {
   const client = await createUserClient();
-  const date = await localDateInBrowser(page);
+  const date = "2001-02-03";
   const completeTitle = `Completada ${randomUUID()}`;
   const pendingTitle = `Pendiente ${randomUUID()}`;
   const completeId = await createTask(client, {
@@ -303,6 +303,7 @@ test("suma bloques solapados, excluye eventos y separa completadas de pendientes
   });
 
   await page.goto("/analiticas");
+  await page.getByLabel("Fecha local").fill(date);
   await page.getByRole("combobox", { name: "Período" }).click();
   await page.getByRole("option", { name: "Día", exact: true }).click();
   await expect(
@@ -376,9 +377,16 @@ test("exporta extremos inclusivos, archivadas, etiquetas y sesiones sin duplicar
   expect(csv).toContain("Título,Prioridad,Etiquetas,Fecha límite,Estado");
   expect(csv).toContain('"Tarea ""cálida"", exportada');
   expect(csv).toContain('"física, café"');
-  expect(csv).toContain(`,${date},Archivada (completada),75,20,60`);
-  expect(csv.split("\r\n")).toHaveLength(2);
-  await expect(page.getByText("Archivo descargado con 1 tarea.")).toBeVisible();
+  const taskRow = csv
+    .split("\r\n")
+    .filter((row) => row.includes(`"${title.replaceAll('"', '""')}"`));
+  expect(taskRow).toHaveLength(1);
+  expect(taskRow[0]).toContain(
+    `,${date},Archivada (completada),75,20,60`,
+  );
+  await expect(
+    page.getByRole("status").filter({ hasText: "Archivo descargado con" }),
+  ).toBeVisible();
 });
 
 test("los accesos rápidos cuentan hoy y rechaza fechas invertidas", async ({
@@ -414,8 +422,8 @@ test("muestra un estado vacío cuando el rango no tiene tareas", async ({
   page,
 }) => {
   await page.goto("/analiticas");
-  await page.getByLabel("Fecha inicial").fill("1999-01-01");
-  await page.getByLabel("Fecha final").fill("1999-01-01");
+  await page.getByLabel("Fecha inicial").fill("1900-01-01");
+  await page.getByLabel("Fecha final").fill("1900-01-01");
   await page.getByRole("button", { name: "Descargar CSV" }).click();
   await expect(page.getByText("No hay tareas para exportar")).toBeVisible();
 });

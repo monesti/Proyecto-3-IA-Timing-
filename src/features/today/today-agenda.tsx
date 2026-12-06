@@ -23,8 +23,9 @@ import {
 import {
   comparePendingTasks,
   formatLocalDate,
-  getLocalDateString,
 } from "@/features/timer/timer-state";
+import { useLocalDate } from "@/lib/use-local-date";
+import { useOnlineStatus } from "@/lib/use-online-status";
 import { TimerControls } from "@/features/timer/timer-controls";
 import type { TimerActionResult } from "@/features/timer/actions";
 import type {
@@ -41,48 +42,43 @@ const priorityLabels = {
   low: "Baja",
 } as const;
 
+const EMPTY_BLOCKS: TodayCalendarBlock[] = [];
+
 export function TodayAgenda({ data }: { data: TodayPageData }) {
   const router = useRouter();
-  const [localDate, setLocalDate] = useState<string | null>(null);
-  const [online, setOnline] = useState(true);
-  const [calendarBlocks, setCalendarBlocks] = useState<TodayCalendarBlock[]>([]);
-  const [blocksLoaded, setBlocksLoaded] = useState(false);
-  const [blocksError, setBlocksError] = useState("");
+  const localDate = useLocalDate();
+  const online = useOnlineStatus();
+  const [blockState, setBlockState] = useState<{
+    key: string;
+    blocks: TodayCalendarBlock[];
+    error: string;
+  } | null>(null);
   const [actionError, setActionError] = useState("");
   const [actionMessage, setActionMessage] = useState("");
   const [actionPending, setActionPending] = useState(false);
   const [syncVersion, setSyncVersion] = useState(0);
   const [syncMessage, setSyncMessage] = useState("");
+  const blockKey = localDate ? `${localDate}:${syncVersion}` : "";
+  const currentBlockState = blockState?.key === blockKey ? blockState : null;
+  const calendarBlocks = currentBlockState?.blocks ?? EMPTY_BLOCKS;
+  const blocksLoaded = currentBlockState !== null;
+  const blocksError = currentBlockState?.error ?? "";
 
   useEffect(() => {
-    setLocalDate(getLocalDateString(new Date()));
-    setOnline(navigator.onLine);
-
     function handleOffline() {
-      setOnline(false);
       setSyncMessage("");
     }
 
     function handleOnline() {
-      setOnline(true);
       setSyncMessage("Conexión restablecida. Sincronizando tu agenda.");
       setSyncVersion((current) => current + 1);
-      setLocalDate(getLocalDateString(new Date()));
       router.refresh();
     }
-
-    const dateInterval = window.setInterval(() => {
-      const currentDate = getLocalDateString(new Date());
-      setLocalDate((previous) =>
-        previous === currentDate ? previous : currentDate,
-      );
-    }, 30_000);
 
     window.addEventListener("offline", handleOffline);
     window.addEventListener("online", handleOnline);
 
     return () => {
-      window.clearInterval(dateInterval);
       window.removeEventListener("offline", handleOffline);
       window.removeEventListener("online", handleOnline);
     };
@@ -90,39 +86,33 @@ export function TodayAgenda({ data }: { data: TodayPageData }) {
 
   useEffect(() => {
     if (!localDate || !online || !navigator.onLine) {
-      setBlocksLoaded(false);
       return;
     }
 
     let active = true;
-    setBlocksLoaded(false);
-    setBlocksError("");
-
     void getTodayCalendarBlocks(localDate)
       .then((result) => {
         if (!active) {
           return;
         }
 
-        if (!result.ok) {
-          setBlocksError(result.message);
-          setBlocksLoaded(true);
-          return;
-        }
-
-        setCalendarBlocks(result.blocks);
-        setBlocksLoaded(true);
-        setBlocksError("");
-        if (syncVersion > 0) {
+        setBlockState({
+          key: blockKey,
+          blocks: result.ok ? result.blocks : [],
+          error: result.ok ? "" : result.message,
+        });
+        if (result.ok && syncVersion > 0) {
           setSyncMessage("Conexión restablecida. La agenda está sincronizada.");
         }
       })
       .catch((error: unknown) => {
         if (error instanceof Error && active) {
-          setBlocksError(
-            "No se pudo sincronizar la agenda. Comprueba tu conexión e inténtalo de nuevo.",
-          );
-          setBlocksLoaded(true);
+          setBlockState({
+            key: blockKey,
+            blocks: [],
+            error:
+              "No se pudo sincronizar la agenda. Comprueba tu conexión e inténtalo de nuevo.",
+          });
         } else if (!(error instanceof Error)) {
           throw error;
         }
@@ -131,7 +121,7 @@ export function TodayAgenda({ data }: { data: TodayPageData }) {
     return () => {
       active = false;
     };
-  }, [localDate, online, syncVersion]);
+  }, [blockKey, localDate, online, syncVersion]);
 
   const tasksById = useMemo(
     () => new Map(data.tasks.map((task) => [task.id, task])),

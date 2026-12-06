@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, useTransition, type FormEvent } from "react";
+import { useState, useTransition, type FormEvent } from "react";
 import { Download } from "lucide-react";
 
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
@@ -20,27 +20,25 @@ import {
 } from "@/components/ui/empty";
 import { Field, FieldGroup, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
-import { getLocalDateString } from "@/lib/local-date";
+import { useLocalDate } from "@/lib/use-local-date";
 import { exportTasksCsv, type CsvExportResult } from "./actions";
 import { getCsvQuickRange, validateCsvRange, type DateRange } from "./csv";
 
 export function CsvForm() {
-  const [range, setRange] = useState<DateRange | null>(null);
+  const today = useLocalDate();
+  const [selectedRange, setSelectedRange] = useState<DateRange | null>(null);
+  const range =
+    selectedRange ?? (today ? { from: today, to: today } : null);
   const [result, setResult] = useState<CsvExportResult | null>(null);
   const [requestError, setRequestError] = useState("");
   const [pending, startTransition] = useTransition();
 
-  useEffect(() => {
-    const today = getLocalDateString(new Date());
-    setRange({ from: today, to: today });
-  }, []);
-
   function applyQuickRange(preset: "last7" | "last30") {
-    if (!range) {
+    if (!range || !today) {
       return;
     }
 
-    setRange(getCsvQuickRange(preset, getLocalDateString(new Date())));
+    setSelectedRange(getCsvQuickRange(preset, today));
     setResult(null);
     setRequestError("");
   }
@@ -113,9 +111,9 @@ export function CsvForm() {
                   disabled={!range || pending}
                   onChange={(event) => {
                     const from = event.currentTarget.value;
-                    setRange((current) =>
-                      current ? { ...current, from } : current,
-                    );
+                    if (range) {
+                      setSelectedRange({ ...range, from });
+                    }
                   }}
                 />
               </Field>
@@ -129,9 +127,9 @@ export function CsvForm() {
                   disabled={!range || pending}
                   onChange={(event) => {
                     const to = event.currentTarget.value;
-                    setRange((current) =>
-                      current ? { ...current, to } : current,
-                    );
+                    if (range) {
+                      setSelectedRange({ ...range, to });
+                    }
                   }}
                 />
               </Field>

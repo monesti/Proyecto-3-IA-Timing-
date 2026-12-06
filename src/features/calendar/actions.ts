@@ -6,7 +6,6 @@ import { getCurrentUser } from "@/lib/supabase/session";
 import { createClient } from "@/lib/supabase/server";
 import { mapCalendarBlock } from "./calendar-mapper";
 import {
-  findCalendarOverlaps,
   validateCalendarBlockInput,
 } from "./calendar-validation";
 import type {

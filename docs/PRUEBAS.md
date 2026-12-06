@@ -187,3 +187,52 @@
 **Comandos y resultado:** `npm run test -- --run tests/unit/analytics.test.ts tests/unit/csv.test.ts` (Pasó, 11 pruebas), `npm run test:e2e -- tests/e2e/analytics-export.spec.ts` (Pasó, 6 pruebas) y `npm run build` (Pasó).
 
 **Alcance de verificación:** No se ejecutaron regresiones de hitos anteriores, lint, pruebas de integración ni `probar-integralidad`; se limitaron las verificaciones a los casos solicitados. No se modificó `supabase/schema.sql`.
+
+## Hito 7: Verificación integral y cierre del MVP
+
+**Fecha:** 2026-12-06
+
+**Rama:** `feat/timing-mvp`
+
+**Resultado:** Las verificaciones de código, integración y flujos funcionales terminaron aprobadas. No se hicieron commits, push ni merge.
+
+### Calidad y regresión
+
+| Comando / área | Resultado |
+|---|---|
+| `npm run lint` | Pasó, sin errores ni avisos. |
+| `npm test` | Pasó, 7 archivos y 39 pruebas. |
+| `npm run test:integration` | Pasó, 5 pruebas de RLS y concurrencia. |
+| `npm run build` | Pasó, incluida la comprobación de TypeScript y generación de rutas. |
+| Playwright, corrida completa serial | 31 pasaron; 2 aserciones de prueba fallaron y 3 casos posteriores no se ejecutaron por el modo serial. |
+| Playwright, repetición enfocada de `auth.spec.ts` y `tasks.spec.ts` | Pasó, 11/11. |
+
+En total, los 36 casos E2E pasaron entre la corrida completa y la repetición enfocada: los 25 casos de Analíticas/CSV, Calendario, layout y Temporizador pasaron en la corrida completa; los 11 casos afectados de Acceso y Tareas pasaron al repetirse. No se repitió toda la suite tras esos dos ajustes, de acuerdo con la instrucción de volver a verificar solo las áreas afectadas.
+
+### Flujo de integralidad
+
+| Paso | Estado | Evidencia |
+|---|---|---|
+| Acceso y sesión | Pasó | Registro, login, persistencia al recargar, logout y protección de rutas; 5/5 pruebas E2E enfocadas. En navegador se verificaron los errores de campos vacíos en español. |
+| Tareas | Pasó | Crear, editar, completar, validaciones, filtros, orden, eliminación y archivado con historial; 6/6 pruebas E2E enfocadas. |
+| Hoy y temporizador | Pasó | Fecha local, agenda, inicio/cambio de tarea, pausa, reanudación, completar, persistencia y desconexión/reconexión; 7/7 pruebas E2E. |
+| Calendario | Pasó | Navegación semanal, bloques asociados, eventos independientes, solapamientos, validaciones y persistencia; 5/5 pruebas E2E. |
+| Analíticas y CSV | Pasó | Periodos locales, métricas, rangos inclusivos, filas elegibles y exportación; 6/6 pruebas E2E. |
+| Responsive y accesibilidad básica | Pasó | Pruebas a 320/390/767/768/1440 px, una columna en móvil, sin desbordamiento horizontal, idioma español y foco visible. |
+| Consola del navegador | Pasó | Sin errores de consola ni de página en las comprobaciones E2E de acceso, layout y tareas; la vista de acceso también se comprobó en navegador. |
+
+### Configuración y almacenamiento
+
+- `.env.example` documenta únicamente `NEXT_PUBLIC_SUPABASE_URL` y `NEXT_PUBLIC_SUPABASE_ANON_KEY`, sin valores.
+- La búsqueda del código de la aplicación no encontró uso de `localStorage`; la autenticación persiste con cookies de Supabase.
+- No se leyó ni se imprimió `.env.local`; no se añadieron credenciales ni secretos al repositorio.
+- No se modificó `supabase/schema.sql`.
+
+### Hallazgos corregidos
+
+La corrida completa identificó dos condiciones de sincronización/selección en pruebas E2E, no fallos funcionales de la aplicación:
+
+1. La prueba de registro seleccionaba cualquier elemento `role="status"`, lo que también encontraba el estado transitorio «Cargando agenda…» cuando ya estaba visible el encabezado «Hoy». Se limitó el selector al texto exacto del aviso de confirmación.
+2. La prueba de orden leía la lista inmediatamente después de cambiar el filtro de prioridad. Se añadió una espera explícita a que la tarea de prioridad baja vuelva a estar visible antes de comparar el orden.
+
+Las 11 pruebas E2E afectadas pasaron tras las correcciones y `npm run lint` volvió a pasar. No quedan errores funcionales o de usabilidad identificados en el alcance revisado.

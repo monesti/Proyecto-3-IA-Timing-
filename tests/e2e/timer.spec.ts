@@ -406,6 +406,12 @@ test("pausar y reanudar conserva cada sesión", async ({ page }) => {
     .getByRole("button", { name: "Iniciar", exact: true })
     .click();
 
+  await expect(page.locator('[aria-label="Sesión activa"]')).toContainText(
+    title,
+  );
+  await expect
+    .poll(async () => (await getSessions(client, taskId)).length)
+    .toBe(2);
   const resumedSessions = await getSessions(client, taskId);
   expect(resumedSessions).toHaveLength(2);
   expect(resumedSessions[0].ended_at).not.toBeNull();
