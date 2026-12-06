@@ -36,6 +36,9 @@
   --color-primary-foreground: var(--primary-foreground);
   --color-primary-hover: var(--primary-hover);
   --color-primary: var(--primary);
+  --color-warning: var(--warning);
+  --color-warning-foreground: var(--warning-foreground);
+  --color-warning-soft: var(--warning-soft);
   --color-popover-foreground: var(--popover-foreground);
   --color-popover: var(--popover);
   --color-card-foreground: var(--card-foreground);
@@ -59,6 +62,9 @@
   --primary: #007a5e;
   --primary-foreground: #ffffff;
   --primary-hover: #006b52;
+  --warning: #ecb03e;
+  --warning-foreground: #153f49;
+  --warning-soft: #fef4a3;
   --secondary: #acead5;
   --secondary-foreground: #153f49;
   --muted: #ebfbf4;

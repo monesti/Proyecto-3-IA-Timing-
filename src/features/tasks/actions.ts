@@ -234,20 +234,33 @@ export async function toggleTaskStatus(
   }
 
   const nextStatus = task.status === "pending" ? "completed" : "pending";
-  const { data: updatedTask, error: updateError } = await supabase
-    .from("tasks")
-    .update({ status: nextStatus })
-    .eq("id", taskId)
-    .eq("user_id", user.id)
-    .is("archived_at", null)
-    .select("id")
-    .maybeSingle();
+  if (nextStatus === "completed") {
+    const { error: completeError } = await supabase.rpc("complete_task", {
+      p_task_id: taskId,
+    });
 
-  if (updateError || !updatedTask) {
-    return {
-      ok: false,
-      message: "No se pudo cambiar el estado de la tarea. Inténtalo de nuevo.",
-    };
+    if (completeError) {
+      return {
+        ok: false,
+        message: "No se pudo completar la tarea ni pausar su sesión activa.",
+      };
+    }
+  } else {
+    const { data: updatedTask, error: updateError } = await supabase
+      .from("tasks")
+      .update({ status: nextStatus })
+      .eq("id", taskId)
+      .eq("user_id", user.id)
+      .is("archived_at", null)
+      .select("id")
+      .maybeSingle();
+
+    if (updateError || !updatedTask) {
+      return {
+        ok: false,
+        message: "No se pudo cambiar el estado de la tarea. Inténtalo de nuevo.",
+      };
+    }
   }
 
   revalidateTaskPaths();
@@ -459,6 +472,7 @@ async function archiveTask(
 }
 
 function revalidateTaskPaths() {
+  revalidatePath("/hoy");
   revalidatePath("/tareas");
   revalidatePath("/");
 }

@@ -118,3 +118,28 @@
 **Resultado de integralidad:** Aprobado para las funcionalidades disponibles en el Hito 3. Calendario, temporizador y exportación permanecen como `No aplica` hasta sus hitos correspondientes.
 
 **Errores encontrados y correcciones:** una corrida previa de Acceso falló porque el correo de prueba ya estaba registrado; la prueba ahora añade un sufijo basado en `Date.now()` antes de `@`, y la corrida posterior pasó. La primera corrida de tareas también detectó un selector de etiqueta ambiguo y avisos de renderizado dinámico; se corrigieron y las suites finales pasaron. No se detectaron errores de navegador en las corridas finales.
+
+## Hito 4: Temporizador sincronizado y pantalla Hoy
+
+**Fecha:** 2026-12-06
+
+**Rama:** `feat/timing-mvp`
+
+**SQL:** Las funciones `pause_timer_session` y `complete_task` y sus permisos se agregaron a `supabase/schema.sql`; el usuario confirmó que las ejecutó en SQL Editor antes de las pruebas finales.
+
+| # | Caso | Resultado |
+|---|---|---|
+| 1 | La fecha de Hoy usa componentes locales; valida fechas ISO, cambios de mes/año y formato en español sin desplazar el día. | Pasó |
+| 2 | Los pendientes se ordenan por prioridad y vencimiento, dejando sin fecha al final; el tiempo transcurrido usa marcas del servidor. | Pasó |
+| 3 | Hoy muestra la agenda en orden horario, distingue tareas completadas con icono, estado y texto atenuado, y ordena los pendientes sin horario. | Pasó |
+| 4 | Iniciar una tarea conserva la sesión y el tiempo del servidor al recargar. | Pasó |
+| 5 | Iniciar otra tarea cierra la sesión anterior, conserva ambas y deja una sola sesión activa. | Pasó |
+| 6 | Pausar y reanudar crea sesiones sucesivas sin borrar el historial. | Pasó |
+| 7 | Completar una tarea detiene su sesión y conserva su historial. | Pasó |
+| 8 | Sin conexión, se muestra un aviso y se bloquean las acciones del temporizador; al reconectar se sincroniza la agenda. | Pasó |
+| 9 | Hoy funciona a 1440, 390, 767 y 768 px, sin desbordamiento horizontal y con navegación correspondiente. | Pasó |
+| 10 | `npm run build` completa la compilación, generación de rutas y validación de TypeScript. | Pasó |
+
+**Comandos y resultado:** `npm run test -- --run tests/unit/timer-date.test.ts` (Pasó, 7 pruebas), `npm run test:e2e -- tests/e2e/timer.spec.ts` (Pasó, 7 pruebas) y `npm run build` (Pasó).
+
+**Alcance de verificación:** No se ejecutó `tests/integration/timer-concurrency.test.ts` ni suites de hitos anteriores, conforme al alcance solicitado. El cambio entre tareas se verificó en Playwright de forma secuencial; la prueba separada de dos solicitudes concurrentes queda pendiente.

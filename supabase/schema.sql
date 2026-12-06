@@ -382,4 +382,110 @@ $$;
 revoke all on function public.start_timer_session(uuid, date) from public, anon;
 grant execute on function public.start_timer_session(uuid, date) to authenticated;
 
+create or replace function public.pause_timer_session(
+  p_session_id uuid
+)
+returns public.timer_sessions
+language plpgsql
+security invoker
+set search_path = ''
+as $$
+declare
+  v_user_id uuid := auth.uid();
+  v_now timestamptz;
+  v_session public.timer_sessions;
+begin
+  if v_user_id is null then
+    raise exception 'Se requiere una sesión autenticada.'
+      using errcode = '42501';
+  end if;
+
+  perform pg_catalog.pg_advisory_xact_lock(
+    pg_catalog.hashtextextended(v_user_id::text, 0)
+  );
+  v_now := pg_catalog.clock_timestamp();
+
+  select *
+  into v_session
+  from public.timer_sessions
+  where id = p_session_id
+    and user_id = v_user_id
+    and ended_at is null
+  for update;
+
+  if not found then
+    raise exception 'La sesión no está activa o no existe para esta cuenta.'
+      using errcode = '42501';
+  end if;
+
+  update public.timer_sessions
+  set ended_at = v_now
+  where id = v_session.id
+    and user_id = v_user_id
+    and ended_at is null
+  returning * into v_session;
+
+  return v_session;
+end;
+$$;
+
+revoke all on function public.pause_timer_session(uuid) from public, anon;
+grant execute on function public.pause_timer_session(uuid) to authenticated;
+
+create or replace function public.complete_task(
+  p_task_id uuid
+)
+returns public.tasks
+language plpgsql
+security invoker
+set search_path = ''
+as $$
+declare
+  v_user_id uuid := auth.uid();
+  v_now timestamptz;
+  v_task public.tasks;
+begin
+  if v_user_id is null then
+    raise exception 'Se requiere una sesión autenticada.'
+      using errcode = '42501';
+  end if;
+
+  perform pg_catalog.pg_advisory_xact_lock(
+    pg_catalog.hashtextextended(v_user_id::text, 0)
+  );
+  v_now := pg_catalog.clock_timestamp();
+
+  select *
+  into v_task
+  from public.tasks
+  where id = p_task_id
+    and user_id = v_user_id
+    and archived_at is null
+  for update;
+
+  if not found or v_task.status <> 'pending' then
+    raise exception 'La tarea no existe o ya no está pendiente.'
+      using errcode = '42501';
+  end if;
+
+  update public.timer_sessions
+  set ended_at = v_now
+  where user_id = v_user_id
+    and task_id = p_task_id
+    and ended_at is null;
+
+  update public.tasks
+  set status = 'completed'
+  where id = p_task_id
+    and user_id = v_user_id
+    and archived_at is null
+  returning * into v_task;
+
+  return v_task;
+end;
+$$;
+
+revoke all on function public.complete_task(uuid) from public, anon;
+grant execute on function public.complete_task(uuid) to authenticated;
+
 commit;

@@ -13,7 +13,7 @@ import { buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
 const navigationItems = [
-  { label: "Hoy", href: "/", icon: House },
+  { label: "Hoy", href: "/hoy", icon: House },
   { label: "Tareas", href: "/tareas", icon: ListTodo },
   { label: "Calendario", icon: CalendarDays },
   { label: "Analíticas", icon: ChartNoAxesColumn },
